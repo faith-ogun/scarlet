@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the article below."
+title: "SCARLET: analysis code for a single-nucleus chromatin atlas of the human breast"
+type: software
+license: MIT
+repository-code: "https://github.com/faith-ogun/scarlet"
+authors:
+  - family-names: Ogundimu
+    given-names: Faith
+    affiliation: "RCSI University of Medicine and Health Sciences"
+  - family-names: Syx
+    given-names: Laurène
+    affiliation: "Institut Curie"
+  - family-names: Servant
+    given-names: Nicolas
+    affiliation: "Institut Curie"
+  - family-names: Furney
+    given-names: Simon J.
+    affiliation: "RCSI University of Medicine and Health Sciences"
+preferred-citation:
+  type: article
+  title: "A single-nucleus chromatin atlas of the human breast shows that elements luminal cells gain in tumours are enriched for inherited cancer risk"
+  authors:
+    - family-names: Ogundimu
+      given-names: Faith
+    - family-names: Syx
+      given-names: Laurène
+    - family-names: Servant
+      given-names: Nicolas
+    - family-names: Furney
+      given-names: Simon J.
+  status: preprint

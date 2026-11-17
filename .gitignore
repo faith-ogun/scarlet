@@ -1,0 +1,14 @@
+.DS_Store
+__pycache__/
+*.pyc
+.Rhistory
+.RData
+.ipynb_checkpoints/
+.env
+*.arrow
+*.h5
+*.h5ad
+*.rds
+*.bed.gz
+*.tsv.gz
+*.csv.gz
