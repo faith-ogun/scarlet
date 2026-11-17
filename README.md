@@ -59,7 +59,7 @@ Please cite the article above. `CITATION.cff` holds the citation metadata, and t
 
 ## Licence
 
-MIT. See `LICENSE`.
+MIT, copyright RCSI University of Medicine and Health Sciences. See `LICENSE`.
 
 ## Contact
 
