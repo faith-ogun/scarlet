@@ -320,8 +320,8 @@ def panel_b():
     ax2.set_yticks(range(len(order)))
     VSET = {"fachal_overall": "Fachal, all", "fachal_strong": "Fachal, strong", "fachal_ERpos": "Fachal, ER-positive",
             "fachal_ERneg": "Fachal, ER-negative", "fachal_ERneutral": "Fachal, ER-neutral",
-            "gwascat_overall": "GWAS Catalog, all", "gwascat_ERpos": "GWAS Catalog, ER-positive",
-            "gwascat_ERneg": "GWAS Catalog, ER-negative"}
+            "gwascat_overall": "Catalog, all", "gwascat_ERpos": "Catalog, ER-positive",
+            "gwascat_ERneg": "Catalog, ER-negative"}
     ax2.set_yticklabels([VSET.get(t, t.replace("_", " ")) for t in order], fontsize=AXIS)
     ax2.set_ylim(len(order) - 0.5, -0.5)
     ax2.set_xlim(0, max(4, int(cnt.max()) if len(cnt) else 4) * 2.15)
