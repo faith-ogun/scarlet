@@ -22,7 +22,7 @@ FS = {"axis text": 7.0, "axis label": 8.0, "facet name": 7.5, "key": 7.0, "value
 COHORTS = ["HTAN_WUSTL", "Regner_2025", "BhatNakshatri_2024", "Fang_2024", "ENCODE_Zhang",
            "Kumegawa_2022"]
 NICE = {"HTAN_WUSTL": "HTAN WUSTL", "Regner_2025": "Regner 2025",
-        "BhatNakshatri_2024": "BhatNakshatri 2024", "Fang_2024": "Fang 2024",
+        "BhatNakshatri_2024": "Bhat-Nakshatri 2024", "Fang_2024": "Fang 2024",
         "ENCODE_Zhang": "ENCODE Zhang", "Kumegawa_2022": "Kumegawa 2022"}
 
 
@@ -165,7 +165,7 @@ def panel_d():
     rows = list(csv.DictReader(open(f"{ROOT}/analysis/_shared/outputs/integration_mixing_by_compartment_v3.csv")))
     CN = {"malignant": "Malignant epithelial", "normal_epi": "Normal epithelial",
           "immune": "Immune", "stromal": "Stromal"}
-    DN = {"Regner2025": "Regner", "HTAN_WUSTL": "HTAN", "BhatNakshatri_2024": "BhatNakshatri"}
+    DN = {"Regner2025": "Regner", "HTAN_WUSTL": "HTAN", "BhatNakshatri_2024": "Bhat-Nakshatri"}
     # 0.5 is perfect mixing and 1.0 complete segregation, so SORT ASCENDING = best mixed first
     items = sorted(((CN[r["compartment"]], float(r["same_frac"]),
                      f"{DN.get(r['d1'],r['d1'])} vs {DN.get(r['d2'],r['d2'])}", r["compartment"])

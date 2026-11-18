@@ -36,7 +36,7 @@ UNDERPOWERED = {"Luminal_Proliferating", "Luminal_AR_high"}
 PROG = {"basal_myoepithelial": ("basal / myoepithelial", "#2C5F8A"),
         "luminal_progenitor":  ("luminal progenitor",    "#E58A00"),
         "mature_luminal":      ("mature luminal",        "#8A1B2E")}
-COHORT = {"BhatNakshatri_2024": "BhatNakshatri '24", "ENCODE_2021": "ENCODE '21",
+COHORT = {"BhatNakshatri_2024": "Bhat-Nakshatri '24", "ENCODE_2021": "ENCODE '21",
           "Fang_2024": "Fang '24", "Regner2025": "Regner '25"}
 NB = 15   # axis bins for the curve panels; 19 and 25 both left a spurious notch at the apex
 

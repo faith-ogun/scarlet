@@ -236,9 +236,9 @@ def panel_d():
         for s in ("left", "bottom"):
             ax.spines[s].set_linewidth(0.4)
         if k == 0:
-            ax.set_ylabel("motif", fontsize=LAB, labelpad=2)
+            ax.set_ylabel("ChIP-seq factor", fontsize=LAB, labelpad=2)
 
-    fig.text(0.539, 0.185, "fold enrichment of risk variants, breadth-matched null",
+    fig.text(0.539, 0.185, "fold enrichment of ChIP-Atlas peaks, breadth-matched null",
              fontsize=LAB, ha="center", va="bottom")
     h = [Line2D([], [], marker="o", ls="none", ms=4.2, mew=0.8, mfc=c, mec=c, label=n)
          for n, c in ROLE.values()]
@@ -318,7 +318,11 @@ def panel_b():
         ax2.text(n + 0.26, i, f"{n} of {int(tot[t])}", fontsize=AXIS, va="center", ha="left",
                  color=col if n else P.GRAY, zorder=3)
     ax2.set_yticks(range(len(order)))
-    ax2.set_yticklabels([t.replace("_", " ") for t in order], fontsize=AXIS)
+    VSET = {"fachal_overall": "Fachal, all", "fachal_strong": "Fachal, strong", "fachal_ERpos": "Fachal, ER-positive",
+            "fachal_ERneg": "Fachal, ER-negative", "fachal_ERneutral": "Fachal, ER-neutral",
+            "gwascat_overall": "GWAS Catalog, all", "gwascat_ERpos": "GWAS Catalog, ER-positive",
+            "gwascat_ERneg": "GWAS Catalog, ER-negative"}
+    ax2.set_yticklabels([VSET.get(t, t.replace("_", " ")) for t in order], fontsize=AXIS)
     ax2.set_ylim(len(order) - 0.5, -0.5)
     ax2.set_xlim(0, max(4, int(cnt.max()) if len(cnt) else 4) * 2.15)
     ax2.set_xticks([0, 2, 4, 6]); ax2.set_xticklabels(["0", "2", "4", "6"], fontsize=AXIS)

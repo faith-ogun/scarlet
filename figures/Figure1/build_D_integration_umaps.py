@@ -66,7 +66,7 @@ def draw(fig, rect, cats, pal, label, w_in):
     weight of a colour is uninterpretable without the size of the cohort behind it."""
     counts = collections.Counter(cats)
     keys = [k for k in pal if (cats == k).any()]
-    entries = [f"{k.replace('_', ' ')}  {counts[k]:,}" for k in keys]
+    entries = [f"{k.replace('_', ' ').replace('BhatNakshatri', 'Bhat-Nakshatri')}  {counts[k]:,}" for k in keys]
     x0, y0, w, uw = rect          # the caller already sized the square cloud
     ax = fig.add_axes([x0 / w_in, y0 / fig.get_size_inches()[1],
                        uw / w_in, uw / fig.get_size_inches()[1]])

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Builds panels of Figure S7 (panels are relettered in the final figure files). Part of the SCARLET analysis code (figures). Paths are placeholders; see the repository README."""
+import bisect
 import collections
 import csv
 import itertools
@@ -167,6 +168,27 @@ def variant_overlaps():
     return keys, breadth, z
 
 
+def peaks_reached_closed(name, keys):
+    """Peaks holding a variant, with peaks as 1-based closed intervals and the variant at the BED end."""
+    bychrom = collections.defaultdict(list)
+    for c, s, e in keys:
+        bychrom[c].append((s, e))
+    for c in bychrom:
+        bychrom[c].sort()
+    hit = set()
+    for line in open(f"{VDIR}/{name}.bed"):
+        p = line.split()
+        if len(p) < 3:
+            continue
+        c, pos = p[0], int(p[2])
+        L = bychrom.get(c, [])
+        i = max(0, bisect.bisect_right(L, (pos, float("inf"))) - 3)
+        for s, e in L[i:i + 6]:
+            if s <= pos <= e:
+                hit.add((c, s))
+    return len(hit)
+
+
 def assert_provenance(z):
     """The recorded peak counts, and the nesting Fachal's own paper asserts. Fail loudly."""
     for name, want in RECORDED_PEAKS.items():
@@ -206,6 +228,12 @@ def panel_a():
     n = {s: int(z[f"n_{s}"][0]) for s in SETS}
     inp = {s: int(z[f"in_{s}"][0]) for s in SETS}
     pk = {s: int(z[f"mask_{s}"].sum()) for s in SETS}
+    # 18 Nov 2026: the two "all" bars are drawn as the released screen counts them (Table SM24:
+    # Fachal 1,750, Catalog 932). Peaks are 1-based closed, so a variant on a peak's first base
+    # counts; the half-open rule above misses it (1,743 and 929).
+    for s in ("fachal_overall", "gwas_breast_overall"):
+        pk[s] = peaks_reached_closed(s, keys)
+    assert (pk["fachal_overall"], pk["gwas_breast_overall"]) == (1750, 932), pk
     shared = len(ids["fachal_overall"] & ids["gwas_breast_overall"])
     cat_both = len(ids["gwas_breast_ERpos"] & ids["gwas_breast_ERneg"])
     rest_f = n["fachal_overall"] - n["fachal_strong"]

@@ -544,7 +544,7 @@ def panel_c():
     ax.axvline(len(REFS) - 1, color=P.INK, lw=0.9, zorder=6)
     ax.text((len(REFS) - 1) / 2, len(SETS) + 0.30, "two-pole references", fontsize=AXIS,
             ha="center", va="top", color=P.GRAY)
-    ax.text(len(REFS) - 0.5, len(SETS) + 0.30, "Figure 4f", fontsize=AXIS,
+    ax.text(len(REFS) - 0.5, len(SETS) + 0.30, "Figure 4e", fontsize=AXIS,
             ha="center", va="top", color=P.GRAY)
 
     cbar(fig, im, [0.898, 0.175, 0.012, 0.560], "z vs matched null")
