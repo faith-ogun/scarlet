@@ -196,8 +196,9 @@ def ccv_peaks(st, en, fn):
         nv += 1
         if c not in st:
             continue
-        i = int(np.searchsorted(st[c], s, side="right")) - 1
-        if i >= 0 and s < en[c][i]:
+        pos = s + 1   # 1-based variant position; peaks are 1-based closed [start, end]
+        i = int(np.searchsorted(st[c], pos, side="right")) - 1
+        if i >= 0 and pos <= en[c][i]:
             out[f"{c}:{int(st[c][i])}-{int(en[c][i])}"].add(rs)
     return out, nv
 

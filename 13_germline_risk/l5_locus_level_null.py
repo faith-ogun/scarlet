@@ -103,7 +103,7 @@ def main():
             loc = locus_of(c, vs)
             all_loci.add(loc)
             for s, e, i in bystart.get(c, []):
-                if s <= vs < e or s < ve <= e:
+                if s <= ve <= e:  # peaks are 1-based closed, variant at BED end
                     per_locus[loc].add(i)
         hits[tr] = per_locus
         npeak = len(set().union(*per_locus.values())) if per_locus else 0

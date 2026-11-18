@@ -76,7 +76,7 @@ for tr, fn in TRAITS.items():
         if len(p) < 3: continue
         c, vs, ve = p[0], int(p[1]), int(p[2])
         for s, e, i in bystart.get(c, []):
-            if s <= vs < e or s < ve <= e: m[i] = True
+            if s <= ve <= e: m[i] = True
     carry[tr] = m
 
 # ---- the test, run twice: full universe, then copy-clean universe ---------------------------------

@@ -85,7 +85,7 @@ def main():
             nv += 1
             c, vs, ve = p[0], int(p[1]), int(p[2])
             for s, e, i in bystart.get(c, []):
-                if s <= vs < e or s < ve <= e:
+                if s <= ve <= e:  # peaks are 1-based closed, variant at BED end
                     m[i] = True
         carry[tr] = m
         print(f"  {tr:<18} {nv:>6,} variants -> {int(m.sum()):>5,} peaks")

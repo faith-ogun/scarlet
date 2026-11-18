@@ -56,8 +56,8 @@ NICE = {"fachal_overall": "Fachal, all credible variants", "fachal_strong": "Fac
         "gwas_breast_ERpos": "GWAS Catalog, ER-positive", "gwas_breast_ERneg": "GWAS Catalog, ER-negative"}
 
 # What the record says these must come to. Asserted, never assumed.
-RECORDED_PEAKS = {"fachal_overall": 1743, "fachal_ERpos": 186, "fachal_ERneg": 84,
-                  "fachal_strong": 767, "gwas_breast_ERpos": 36, "gwas_breast_ERneg": 48}
+RECORDED_PEAKS = {"fachal_overall": 1750, "fachal_ERpos": 186, "fachal_ERneg": 84,
+                  "fachal_strong": 770, "gwas_breast_ERpos": 36, "gwas_breast_ERneg": 48}
 RECORDED_OMNIBUS = (2.0798, 0.0012)
 RECORDED_COPYCLEAN = {"fachal_strong": (4.88, 4.47), "fachal_ERpos": (10.65, 6.68),
                       "fachal_overall": (2.42, 2.28)}
@@ -108,7 +108,7 @@ def swatchkey(fig, entries, x0, y, gap_mm=3.0, sw_mm=1.9):
 # =================================================================================================
 # THE PEAK SET AND THE VARIANT OVERLAPS, READ ONCE AND CACHED.
 #
-# THE OVERLAP RULE IS THE PROJECT'S AND IS NOT REINVENTED: `s <= vs < e or s < ve <= e` on the
+# THE OVERLAP RULE IS THE PROJECT'S AND IS NOT REINVENTED: `s <= ve <= e` on the
 # half-open BED interval, which is what `l5_locus_level_null.py` and `l5_copyclean_rerun.py` both
 # before anything is drawn. Positions are deduplicated on (chrom, end) first, because
 # `gwas_breast_overall.bed` carries 5,699 lines over 5,578 distinct positions and the Methods
@@ -156,7 +156,7 @@ def variant_overlaps():
             chrom_end.append(f"{c}:{ve}")
             hit = False
             for s, e, i in bystart.get(c, []):
-                if s <= vs < e or s < ve <= e:
+                if s <= ve <= e:  # peaks are 1-based closed, variant at BED end
                     m[i] = True
                     hit = True
             inside += hit
