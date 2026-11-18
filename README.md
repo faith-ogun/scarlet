@@ -41,7 +41,7 @@ No new sequencing data were generated. Every input is public, and the accessions
 - Genomic Data Commons publication pages TCGA-ATAC-Seq-2024 and TCGA-HiChIP-2024
 - ArrayExpress: E-MTAB-12825
 
-The atlas peak set and the differential accessibility table are deposited at Zenodo: [DOI to be added].
+The atlas peak set and the differential accessibility table are deposited at Zenodo: https://doi.org/10.5281/zenodo.24333975.
 
 ## Running the code
 
