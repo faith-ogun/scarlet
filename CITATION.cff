@@ -14,12 +14,15 @@ authors:
   - family-names: Servant
     given-names: Nicolas
     affiliation: "Institut Curie"
+  - family-names: Toomey
+    given-names: Sinéad
+    affiliation: "RCSI University of Medicine and Health Sciences"
   - family-names: Furney
     given-names: Simon J.
     affiliation: "RCSI University of Medicine and Health Sciences"
 preferred-citation:
   type: article
-  title: "A single-nucleus chromatin atlas of the human breast shows that elements luminal cells gain in tumours are enriched for inherited cancer risk"
+  title: "A single-nucleus chromatin atlas of the human breast finds inherited cancer risk enriched in regions that luminal cells open in tumours"
   authors:
     - family-names: Ogundimu
       given-names: Faith
@@ -27,6 +30,8 @@ preferred-citation:
       given-names: Laurène
     - family-names: Servant
       given-names: Nicolas
+    - family-names: Toomey
+      given-names: Sinéad
     - family-names: Furney
       given-names: Simon J.
   status: preprint

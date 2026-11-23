@@ -2,7 +2,7 @@
 
 Analysis code for:
 
-> Ogundimu F, Syx L, Servant N, Furney SJ. **A single-nucleus chromatin atlas of the human breast shows that elements luminal cells gain in tumours are enriched for inherited cancer risk.** Manuscript submitted.
+> Ogundimu F, Syx L, Servant N, Toomey S, Furney SJ. **A single-nucleus chromatin atlas of the human breast finds inherited cancer risk enriched in regions that luminal cells open in tumours.** Manuscript submitted.
 
 SCARLET reprocesses seven published single-nucleus ATAC-seq cohorts of human breast tissue under one pipeline. Six form a discovery atlas of 511,503 nuclei from 87 tumour and normal samples, in 23 cell states with 627,812 accessible elements; the seventh, 16 tumour libraries from The Cancer Genome Atlas, is held out for validation. This repository holds the code behind every analysis, table and figure in the paper.
 
