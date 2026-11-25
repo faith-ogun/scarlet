@@ -1,0 +1,12 @@
+<h2>SCARLET cell-state signal</h2>
+<p>Chromatin accessibility for each of the atlas's 23 cell states. Each track pools every nucleus assigned to that
+state across the six discovery cohorts (511,503 nuclei in all), counts Tn5 insertions in 100 bp tiles and normalises
+by the state's reads in transcription start sites, so the states can be read on one scale. Track colours match the
+cell-state colours of Figure 1.</p>
+<ul>
+<li><b>Epithelial</b> (10 states), <b>Immune</b> (11) and <b>Stromal and vascular</b> (2): switch states on and off in the
+track's settings. Six are on by default.</li>
+<li>All subtracks share one y-axis (autoScale group), so a peak that is taller in one state is more open there.</li>
+<li>Cycling T cells pool 911 nuclei, far fewer than any other state, so their track is noisier.</li>
+</ul>
+<p>Made with ArchR getGroupBW (tileSize 100, normMethod ReadsInTSS). Code: https://github.com/faith-ogun/scarlet</p>

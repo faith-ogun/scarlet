@@ -1,0 +1,85 @@
+{
+  "built": "2026-11-24",
+  "sources": {
+    "table_d1": {
+      "file": "TableD1_breast_CRE_map.csv",
+      "md5": "3ea7475497e501755b89c56d189c4a4c",
+      "rows": 627812,
+      "identical_to_deposit_copy": true
+    },
+    "links": {
+      "file": "Layer3_peak2gene_links.csv",
+      "md5": "35752b07f606f396d3753e8027ee4621",
+      "rows": 67301
+    },
+    "links_tiers": {
+      "file": "SM33_SM34_peak_to_gene_links_with_confidence_tiers.csv",
+      "md5": "3c81e0c820294b5897a79d9f74ef71d7",
+      "rows": 67301
+    },
+    "state_cpm_matrix": {
+      "file": "peak_activity_by_celltype_v3_CPM.tsv.gz",
+      "md5": "a234377ea5e898bd8aa4ff7c7e8ee865",
+      "rows": 627812
+    },
+    "measured_breadth": {
+      "file": "s5_peak_breadth_measured.csv",
+      "md5": "d1db93e6861405737d0445298780a5aa",
+      "rows": 627812
+    },
+    "risk_regions": {
+      "file": "risk_regions_12.tsv",
+      "md5": "8c6cff2a0555d022cb8e915ee62f0121",
+      "rows": 12
+    }
+  },
+  "files": {
+    "links.tsv.gz": {
+      "md5": "f908ab6f9a24c19b23670c293ba09194",
+      "bytes": 2177968,
+      "rows": 67301,
+      "distinct_elements": 45556,
+      "distinct_genes": 9828
+    },
+    "open_states.tsv.gz": {
+      "md5": "0415a9484ad42eda596973f1e7821516",
+      "bytes": 2222786,
+      "rows": 627812,
+      "states": [
+        "B_cell",
+        "Basal_like_EMT",
+        "Basal_Myoepithelial",
+        "CD4_T",
+        "CD8_T",
+        "Cycling_T",
+        "DC",
+        "Endothelial",
+        "HER2_Epithelial",
+        "HER2_Luminal",
+        "Luminal",
+        "Luminal_AR_high",
+        "Luminal_Proliferating",
+        "Luminal_TamR",
+        "Macrophage",
+        "Mast",
+        "Monocyte",
+        "NK",
+        "Normal_Epithelium_Mixed",
+        "Normal_Myoepithelial",
+        "Plasma",
+        "Stromal_CAF",
+        "Treg"
+      ],
+      "aligned_to": "Table D1 row order",
+      "table_d1_order_md5": "c6414b5611f2e72e148d0f589aff3648",
+      "rule": "1 when the element's accessibility, scaled to the state's total, exceeds the state's median element",
+      "rows_matching_table_d1_breadth": 627812
+    },
+    "risk_regions_12.tsv": {
+      "md5": "8c6cff2a0555d022cb8e915ee62f0121",
+      "bytes": 742,
+      "rows": 12,
+      "loci": 10
+    }
+  }
+}

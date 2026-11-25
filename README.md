@@ -28,6 +28,8 @@ Folders follow the order of the Methods. Table numbers (SM1 to SM47) refer to Ad
 | `14_target_genes` | Candidate target gene nomination at risk loci | comparison with fine-mapping target genes (Fig. 7; Table SM40) |
 | `15_held_out_cohort` | Held-out cohort; post hoc analyses of the held-out cohort | the three pre-specified tests and the post hoc analyses (Tables SM41 and SM42) |
 | `figures` | | one builder per figure, in folders named by the figure numbers used in the paper |
+| `scarlet_atlas` | | the `scarlet-atlas` Python package and local MCP server for querying the atlas (install and use in its own README) |
+| `hub` | | the description pages of the SCARLET track hub for the UCSC Genome Browser |
 
 `SOFTWARE.md` lists every package and version.
 

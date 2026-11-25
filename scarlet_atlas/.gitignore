@@ -1,0 +1,10 @@
+.venv/
+.venv-*/
+__pycache__/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# The repository root ignores *.tsv.gz; the package's bundled data must be tracked.
+!src/scarlet_atlas/data/*.tsv.gz

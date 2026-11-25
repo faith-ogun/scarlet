@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scarlet-atlas"
+version = "0.1.0"
+description = "Data access and an MCP server for the SCARLET single-nucleus chromatin atlas of the human breast"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Faith Ogundimu" }]
+keywords = ["chromatin", "scATAC-seq", "breast cancer", "MCP", "bioinformatics"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+dependencies = [
+    "mcp>=1.10,<3",
+    "numpy>=1.24",
+    "pandas>=2.0",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+
+[project.scripts]
+scarlet-mcp = "scarlet_atlas.mcp_server:main"
+
+[project.urls]
+Repository = "https://github.com/faith-ogun/scarlet"
+Data = "https://doi.org/10.5281/zenodo.24333975"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+scarlet_atlas = ["data/*.tsv.gz", "data/*.tsv", "data/MANIFEST.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
