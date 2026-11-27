@@ -553,6 +553,7 @@ Parameter, provenance and control tables supporting the Methods, numbered Table 
 | Matched nuclei | ArchR samples up to 500 nuclei from the whole tumour arm and matches normal-arm nuclei to them on TSS enrichment and log10 fragments, so about one in ten of the Luminal draw is expected to come from the unrecorded-tissue samples; the draw itself was not saved |   |   |   |   |
 | Where these sets are used | the Luminal and Normal_Myoepithelial gained and lost sets are those of Fig. 5b to 5d, Tables SM14, SM23 and SM24, the copy-clean rerun and the 12 risk regions. The pooled contrast groups nuclei by annotation instead (seven malignant-candidate against three normal epithelial states), and Fig. 5a and Table SM12 use curated tissue |   |   |   |   |
 | Curated-tissue check | the within-cohort reproduction (Fig. S14b, Table SM23) uses only Regner et al. samples, all with recorded tissue, and reproduces three of the four signatures; it re-tests the direction of change, not the region sets or the risk enrichment |   |   |   |   |
+| Curated-tumour sensitivity | the four contrasts rerun with the five unrecorded-tissue samples removed and nothing else changed (arms as in Table SM12): Luminal 1,918 gained and 4,726 lost (637 and 2,237 shared with the primary sets); Normal_Myoepithelial 1,746 and 6,311 (548 and 3,665 shared); Normal_Epithelium_Mixed 4 and 1; Basal_Myoepithelial 0 and 0. Each run draws its own matched sample of up to 500 nuclei per arm [script: layer4b_percelltype_v627812_curated.R] [jobs 5503276] |   |   |   |   |
 | Copy-number gating, per-state contrasts | not applied; the normal arm is defined by tissue. Under 87-sample scoring all 58,452 `Normal_Epithelium_Mixed` nuclei are scored, 46,390 of them in normal tissue |   |   |   |   |
 | Gated against ungated pooled contrast | differ by 42 gained and 33 lost regions; the region sets are unchanged at a stricter gate of 5.020 (normal arm 118,355 nuclei) [job 5207924] |   |   |   |   |
 | Copy-number gating, pooled normal arm | applied because `Normal_Epithelium_Mixed` is assigned on marker accessibility, and markers do not separate normal luminal epithelium from oestrogen-receptor-positive luminal tumour |   |   |   |   |
@@ -615,6 +616,12 @@ Parameter, provenance and control tables supporting the Methods, numbered Table 
 | Copy-clean, `fachal_ERpos` | 3 against 0.45, 6.68-fold, p 0.0106 |
 | Copy-clean, `fachal_overall` | 11 against 4.85, 2.27-fold, p 0.0100 |
 | Copy-clean, share in copy-gained territory | 15.39% of the gained set against 3.45% of the lost set from the same samples |
+| Without the five unrecorded-tissue samples | the 1,918 regions Luminal cells gain in tumour in the curated-tumour rerun (Table SM22), 637 shared with the primary 1,832, scored on the same null and copy-clean universe; nominal p [script: l5_curated_tumour_arm_sensitivity.py, 20,000 draws, seed 1] |
+| Without them, `fachal_strong` | 8 against 2.58, 3.10-fold, p 0.0054; copy-clean 8 of 1,617 against 2.10, 3.81-fold, p 0.0011 |
+| Without them, `fachal_ERpos` | 2 against 0.59, 3.39-fold, p 0.11; copy-clean 2 against 0.47, p 0.080 |
+| Without them, `fachal_overall` | 11 against 6.07, 1.81-fold, p 0.044; copy-clean 11 against 5.03, 2.19-fold, p 0.014 |
+| Without them, controls | the 4,726 lost regions, 4 against 6.47 on `fachal_strong` (0.62-fold); Normal_Myoepithelial gained, 3 against 2.34 (1.28-fold) |
+| Without them, loci | the 8 `fachal_strong` regions lie at six loci, five of which also hold primary regions: 10q22 (chr10:79.13 Mb), 11q13.3 (the same element as the primary set), 19p13.11 (three regions), 2q35 and 5q11.2; the sixth is at chr14:36.77 Mb |
 | Luminal tumour-gained regions, loci | the 12 `fachal_strong` regions lie at ten loci |
 | Loci, chromosomes 1 to 8 | 1q22 (two regions, chr1:155.18 Mb), 2q31.1 (chr2:171.56 Mb), 2q35 (chr2:217.09 Mb), 5q11.2 (chr5:56.62 Mb), 8q22.3 (chr8:101.39 Mb) |
 | Loci, chromosomes 10 to 19 | 10q22.3 (chr10:79.13 Mb), 11q13.3 (chr11:69,515,134-69,515,634, the element of Fig. 9d), 16q23.2 (chr16:80.62 Mb, inside the window of Fig. S25), 17q25.3 (two regions, chr17:79.79 to 79.81 Mb), 19p13.11 (chr19:18.43 Mb) |
