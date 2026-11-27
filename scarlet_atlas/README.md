@@ -2,7 +2,7 @@
 
 `scarlet-atlas` gives programmatic access to the SCARLET single-nucleus chromatin atlas of the human breast: its 627,812 accessible elements, the differential accessibility sets, the peak-to-gene links, the cell states each element is open in, and the 12 risk-carrying regions. It is a Python package and a local MCP server, so the same queries can be run from Python or by an AI assistant such as Claude.
 
-The atlas is described in: Ogundimu F, Syx L, Servant N, Toomey S, Furney SJ. *A single-nucleus chromatin atlas of the human breast finds inherited cancer risk enriched in regions that luminal cells open in tumours.* Manuscript submitted. The data tables are deposited at Zenodo: https://doi.org/10.5281/zenodo.24333975.
+The atlas is described in: Ogundimu F, Syx L, Servant N, Toomey S, Furney SJ. *A single-nucleus chromatin atlas of the human breast reveals enrichment of inherited breast cancer risk in tumour-associated luminal regulatory elements.* Manuscript submitted. The data tables are deposited at Zenodo: https://doi.org/10.5281/zenodo.24333975.
 
 ## Install
 

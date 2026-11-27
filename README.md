@@ -2,9 +2,13 @@
 
 Analysis code for:
 
-> Ogundimu F, Syx L, Servant N, Toomey S, Furney SJ. **A single-nucleus chromatin atlas of the human breast finds inherited cancer risk enriched in regions that luminal cells open in tumours.** Manuscript submitted.
+> Ogundimu F, Syx L, Servant N, Toomey S, Furney SJ. **A single-nucleus chromatin atlas of the human breast reveals enrichment of inherited breast cancer risk in tumour-associated luminal regulatory elements.** Manuscript submitted.
 
-SCARLET reprocesses seven published single-nucleus ATAC-seq cohorts of human breast tissue under one pipeline. Six form a discovery atlas of 511,503 nuclei from 87 tumour and normal samples, in 23 cell states with 627,812 accessible elements; the seventh, 16 tumour libraries from The Cancer Genome Atlas, is held out for validation. This repository holds the code behind every analysis, table and figure in the paper.
+SCARLET reprocesses seven published single-nucleus ATAC-seq cohorts of human breast tissue under one pipeline. Six form a discovery atlas of 511,503 nuclei from 87 breast tissue samples, in 23 cell states with 627,812 accessible elements; the seventh, 16 tumour libraries from The Cancer Genome Atlas, is held out for validation. This repository holds the code behind every analysis, table and figure in the paper.
+
+<p align="center">
+  <img src="assets/readme/scarlet_release.gif" width="85%" alt="Animated teaser. A rotating cube names what SCARLET does, one face at a time: brings seven cohorts together, maps the breast into 23 cell states, reproduces in held-out tumours, locates inherited risk, links elements to genes, opens in the UCSC Genome Browser and answers questions through an MCP server. Each face sits beside its result, from the atlas map and the held-out concordance bars to the CCND1 locus.">
+</p>
 
 ## Contents
 

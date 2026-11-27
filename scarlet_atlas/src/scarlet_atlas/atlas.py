@@ -581,11 +581,11 @@ class Atlas:
         rr = self.risk_regions()
         return {
             "atlas": "SCARLET single-nucleus chromatin accessibility atlas of the human breast: 511,503 nuclei from "
-                     "87 tumour and normal samples in six published cohorts, 23 cell states, 627,812 accessible "
+                     "87 breast tissue samples in six published cohorts, 23 cell states, 627,812 accessible "
                      "elements (hg38).",
             "paper": "Ogundimu F, Syx L, Servant N, Toomey S, Furney SJ. A single-nucleus chromatin atlas of the "
-                     "human breast finds inherited cancer risk enriched in regions that luminal cells open in "
-                     "tumours. Manuscript submitted.",
+                     "human breast reveals enrichment of inherited breast cancer risk in tumour-associated luminal "
+                     "regulatory elements. Manuscript submitted.",
             "data_doi": F.ZENODO_DOI,
             "n_elements": len(d1),
             "coordinates": "hg38; element ids are chr:start-end with start and end 1-based and inclusive (501 bp).",

@@ -8,7 +8,7 @@ The code in this package is licensed separately, under the MIT licence (see `LIC
 
 If you use these files, please cite:
 
-- Ogundimu F, Syx L, Servant N, Toomey S, Furney SJ. A single-nucleus chromatin atlas of the human breast finds inherited cancer risk enriched in regions that luminal cells open in tumours. Manuscript submitted.
+- Ogundimu F, Syx L, Servant N, Toomey S, Furney SJ. A single-nucleus chromatin atlas of the human breast reveals enrichment of inherited breast cancer risk in tumour-associated luminal regulatory elements. Manuscript submitted.
 - The SCARLET data deposit at Zenodo: doi:10.5281/zenodo.24333975
 
 ## Sources
