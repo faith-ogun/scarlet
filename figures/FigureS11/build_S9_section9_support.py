@@ -39,7 +39,7 @@ LINE_MM = 2.9          # the house key pitch, fixed in millimetres so two panels
 
 
 def outdir(letter):
-    d = f"{PAN}/{letter}"
+    d = os.environ.get("S9_OUT") or f"{PAN}/{letter}"   # 27 Nov 2026: final production override
     os.makedirs(d, exist_ok=True)
     return d
 
@@ -567,7 +567,8 @@ def panel_e():
             markeredgewidth=0, solid_capstyle="round")
     ax.set_yscale("log")
     ax.set_xticks([0, 1])
-    ax.set_xticklabels(["H3K27ac HiChIP\n13 tumours", "plain Hi-C\n2 cell lines"], fontsize=AXIS,
+    # 27 Nov 2026: the comparison uses the 8 luminal and 4 basal tumours; the cohort has 13 (one HER2)
+    ax.set_xticklabels(["H3K27ac HiChIP\n8 luminal, 4 basal", "plain Hi-C\n2 cell lines"], fontsize=AXIS,
                        linespacing=1.3)
     ax.set_xlim(-0.16, 1.10)
     ax.set_ylim(sig[1] / sig[0] * 0.62, 1.55)

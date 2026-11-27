@@ -44,6 +44,8 @@ IMMUNE = ["CD4_T", "CD8_T", "Treg", "NK", "B_cell", "Plasma", "DC", "Mast", "Cyc
           "Monocyte", "Macrophage"]
 STROMAL = ["Stromal_CAF", "Endothelial"]
 CNV_ROWS = ["CNV-malignant", "CNV-non-malignant"]
+CNV_SHOW = {"CNV-malignant": "above the copy-number gate",
+            "CNV-non-malignant": "below the copy-number gate"}
 # the compartment order the rest of the paper uses, so panel d's rows match Figure 1 panel E
 CORDER = ["Malignant epithelial", "Normal epithelial", "Stromal", "Immune"]
 # the provenance file's names for the same four, in the same order
@@ -68,7 +70,7 @@ SEQ_ATLAS = LinearSegmentedColormap.from_list(
 
 
 def outdir(letter):
-    d = f"{PAN}/{letter}"
+    d = os.environ.get("S7_OUT") or f"{PAN}/{letter}"   # 27 Nov 2026: reconstruction override
     os.makedirs(d, exist_ok=True)
     return d
 
@@ -163,10 +165,16 @@ def panel_a():
     # THE LEFT MARGIN IS MEASURED, NOT GUESSED, because the widest name decides it and a guess
     # either crops it or wastes 8 mm of a 112 mm canvas. `printsize.widest` renders the strings on
     # this figure's own renderer, so the answer is in the same inches as the figsize.
-    W_MM, H_MM = 112.0, 96.0
+    # 27 Nov 2026: S7A_W / S7A_H replot at full width for the supplement; unset, 112 x 96 mm.
+    W_MM, H_MM = float(os.environ.get("S7A_W", 112.0)), float(os.environ.get("S7A_H", 96.0))
     fig = plt.figure(figsize=(PS.mm(W_MM), PS.mm(H_MM)))
-    names = [pretty(g) for g in d.group]
-    lab_in = PS.widest(fig, names, AXIS)
+    # 27 Nov 2026: the two cluster-free pools are named by the copy-number gate they come from,
+    # not "malignant", matching the rest of the supplement (the data rows keep their file names)
+    names = [CNV_SHOW.get(g, pretty(g)) for g in d.group]
+    # the two cluster-free names are drawn bold, so they are measured bold (27 Nov 2026: their new,
+    # longer names clipped at the canvas edge when measured in the regular weight)
+    lab_in = max(PS.widest(fig, [n for n, cf in zip(names, d.cf) if not cf], AXIS),
+                 PS.widest(fig, [n for n, cf in zip(names, d.cf) if cf], AXIS, weight="bold"))
     L = (lab_in + PS.mm(2.2)) / PS.mm(W_MM)
     B, H = 0.170, 0.810
     Wd = 0.962 - L
@@ -202,7 +210,7 @@ def panel_a():
     # the compartment key, one row of four, then the basis key under it
     for k, c in enumerate(CORDER):
         keydot(fig, 0.030 + 0.240 * k, 0.074, P.COMPARTMENT[c], c.lower())
-    keydot(fig, 0.030, 0.026, P.NAVY, "CNV call, cluster-free", marker="D")
+    keydot(fig, 0.030, 0.026, P.NAVY, "copy-number call, cluster-free", marker="D")
     keydot(fig, 0.420, 0.026, P.GRAY, "cluster-derived label, context only")
 
     PS.audit(fig, {"cell-type names": AXIS, "percentages": AXIS, "axis": AXIS,
@@ -272,8 +280,11 @@ def panel_b():
     rho, prho = spearmanr(r.mal_median, r.imm_median)
     same = int((r.imm_median > r.mal_median).sum())
 
-    fig = plt.figure(figsize=(PS.mm(58), PS.mm(96)))
-    ax = fig.add_axes([0.300, 0.300, 0.655, 0.672])
+    WB, HB = float(os.environ.get("S7B_W", 58)), float(os.environ.get("S7B_H", 96))
+    compact = HB < 90           # 27 Nov 2026: a 55 x 68 mm build for main Figure 4
+    fig = plt.figure(figsize=(PS.mm(WB), PS.mm(HB)))
+    ax = fig.add_axes([15.5 / WB, 26.0 / HB, 37.5 / WB, 39.5 / HB] if compact
+                      else [0.300, 0.300, 0.655, 0.672])
     for _, s in r.iterrows():
         col = DSET_COL[s.dataset]
         ax.plot([0, 1], [s.mal_median, s.imm_median], color=col, lw=0.5, alpha=0.75, zorder=2)
@@ -295,8 +306,9 @@ def panel_b():
     ax.set_xlim(-0.52, 1.52)
     ax.set_ylim(0.62, 7.34)
     ax.set_xticks([0, 1])
-    ax.set_xticklabels(["malignant", "immune"], fontsize=AXIS)
-    frame(ax, None, "median effective samples in the library")
+    ax.set_xticklabels(["copy-number\nflagged", "immune"], fontsize=AXIS)  # 27 Nov 2026
+    frame(ax, None, "median effective\nsamples in the library" if compact
+          else "median effective samples in the library")
     # after `frame`, which sets a length on every axis, or the x ticks come back
     ax.tick_params(axis="x", length=0, pad=3)
     ax.spines["bottom"].set_visible(False)
@@ -308,10 +320,11 @@ def panel_b():
     for k, line in enumerate((f"{same} of {len(r)} libraries",
                               f"paired Wilcoxon W = {st:.0f}, p = {pw:.2g}",
                               f"across-library Spearman = {rho:+.3f}")):
-        fig.text(0.030, 0.222 - 0.044 * k, line, fontsize=AXIS, color=P.INK, va="baseline")
+        fig.text(0.030, (15.0 - 3.0 * k) / HB if compact else 0.222 - 0.044 * k, line,
+                 fontsize=AXIS, color=P.INK, va="baseline")
     # the cohort key doubles as the library count per cohort, so the n is never a separate sentence
     for k, ds in enumerate(sorted(set(r.dataset))):
-        keydot(fig, 0.070, 0.070 - 0.042 * k, DSET_COL[ds],
+        keydot(fig, 0.070, (5.2 - 2.9 * k) / HB if compact else 0.070 - 0.042 * k, DSET_COL[ds],
                f"{DSET_NAME[ds]}, {int((r.dataset == ds).sum())}", size=0.011)
 
     PS.audit(fig, {"compartment names": AXIS, "medians": AXIS, "test key": AXIS,
@@ -474,7 +487,7 @@ def panel_d():
                 markeredgewidth=0, linestyle="none", zorder=4)
         # the old statistic, hollow: black where the tricolour quoted it, grey where it did not
         key = CKEY[c]
-        edge = P.INK if key in published else P.GRAYLT
+        edge = P.INK   # 27 Nov 2026: one style for every compartment; the key names the method
         ax.plot([pub[key]], [i], marker="s", markersize=4.6, markerfacecolor="white",
                 markeredgecolor=edge, markeredgewidth=0.8, linestyle="none", zorder=6)
         # ANCHORED LEFT WHENEVER THE VALUE IS NEAR ZERO. Centred, the stromal 0.00 and the immune
@@ -482,7 +495,7 @@ def panel_d():
         ha = "left" if pub[key] < 8 else "center"
         t = ax.text(pub[key], i - 0.11, f"{pub[key]:.2f}",
                     fontsize=AXIS, ha=ha, va="bottom",
-                    color=edge if key in published else P.GRAY, zorder=7)
+                    color=edge, zorder=7)
         t.set_path_effects([pe.withStroke(linewidth=1.8, foreground="white")])
         for _, row in v.iterrows():
             if row.group not in NAMED:
@@ -509,12 +522,12 @@ def panel_d():
     for g in (25, 50, 75, 100):
         ax.axvline(g, color=P.BORDER, lw=0.4, zorder=1)
 
-    keydot(fig, 0.050, 0.092, "white", "published, cluster statistic", marker="s", edge=P.INK)
-    keydot(fig, 0.050, 0.040, "white", "computed, never published", marker="s", edge=P.GRAYLT)
+    keydot(fig, 0.050, 0.092, "white", "cluster-based, one value", marker="s", edge=P.INK)
+    fig.text(0.068, 0.040, "per compartment", fontsize=AXIS, color=P.INK, va="center")
     # THE RANGE ENTRY IS A BAR AND NOT A DOT. Drawn as a dot it was the same mark as the entry
     # above it in the same size and colour, so the key claimed two things and showed one.
-    keydot(fig, 0.555, 0.092, P.GRAY, "one cluster-free label", size=0.0050)
-    keybar(fig, 0.560, 0.040, P.GRAY, "the compartment's range", alpha=0.30)
+    keydot(fig, 0.555, 0.092, P.GRAY, "cluster-free, one label", size=0.0050)
+    keybar(fig, 0.560, 0.040, P.GRAY, "range across its labels", alpha=0.30)
 
     PS.audit(fig, {"compartment names": AXIS, "label names": AXIS, "published values": AXIS,
                    "key": AXIS, "axis label": LAB}, "S7d what the tricolour got wrong")

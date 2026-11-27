@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Figure 5 step 3: read the TOMTOM match for every pattern out of the modisco reports. Part of the SCARLET analysis code (10_sequence_models). Paths are placeholders; see the repository README."""
-import csv, glob, os, re
+import csv, glob, os, re, collections
 
 L2B = "/path/to/tier2/layer2b"
-OUT = f"{L2B}/grammar"
+WORK = os.environ.get("L2B_WORK", f"{L2B}/work")
+OUT = os.environ.get("L2B_OUT", f"{L2B}/grammar")
+G1 = os.environ.get("L2B_G1", "")          # released g1_patterns.csv, for the row-count check
 WANT = ["pattern", "num_seqlets", "match0", "qval0", "match1", "qval1", "match2", "qval2"]
 
 
@@ -12,11 +14,11 @@ def strip(c):
 
 
 rows = []
-for d in sorted(glob.glob(f"{L2B}/work/*/chrombpnet_own*")):
+for d in sorted(glob.glob(f"{WORK}/*/chrombpnet_own*")):
     h = f"{d}/evaluation/modisco_profile/motifs.html"
     if not os.path.exists(h):
         continue
-    ct = d.split("/work/")[1].split("/")[0]
+    ct = os.path.basename(os.path.dirname(d))
     html = open(h, errors="ignore").read()
     hdr = [strip(t) for t in re.findall(r"<th>(.*?)</th>", html, re.S)]
     missing = [w for w in WANT if w not in hdr]
@@ -24,7 +26,7 @@ for d in sorted(glob.glob(f"{L2B}/work/*/chrombpnet_own*")):
         raise SystemExit(f"{ct}: report header is missing {missing}; header was {hdr}")
     ix = {w: hdr.index(w) for w in WANT}
     n_ct = 0
-    for tr in re.findall(r"<tr>(.*?)</tr>", html, re.S)[1:]:
+    for tr in re.findall(r"<tr>(.*?)</tr>", html, re.S):
         tds = [strip(c) for c in re.findall(r"<td>(.*?)</td>", tr, re.S)]
         if not tds or "pattern" not in tds[0]:
             continue
@@ -40,11 +42,19 @@ for d in sorted(glob.glob(f"{L2B}/work/*/chrombpnet_own*")):
         n_ct += 1
     print(f"  {ct:26s} {n_ct:>4d} rows")
 
+if G1:
+    want = collections.Counter(r["cell_type"] for r in csv.DictReader(open(G1)))
+    got = collections.Counter(r["cell_type"] for r in rows)
+    bad = {k: (got.get(k, 0), v) for k, v in want.items() if got.get(k, 0) != v}
+    if bad:
+        raise SystemExit(f"rows parsed against released patterns differ: {bad}")
+    print(f"  row counts match the released pattern table in all {len(want)} cell types")
+
 with open(f"{OUT}/g3_tomtom.csv", "w", newline="") as fh:
     w = csv.DictWriter(fh, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
 
 named = sum(1 for r in rows if r["match0"])
-qs = sorted(float(r["qval0"]) for r in rows if r["qval0"])
+qs = sorted(float(r["qval0"]) for r in rows if r["qval0"] and r["qval0"].lower() != "nan")  # 5 rows carry no match
 print(f"\n{len(rows)} patterns, {named} with a TOMTOM match printed")
 if qs:
     import statistics

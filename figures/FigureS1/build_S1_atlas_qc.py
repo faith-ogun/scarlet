@@ -7,7 +7,7 @@ mpl.use("Agg")
 import matplotlib.pyplot as plt
 
 ROOT = "/path/to/scarlet"
-sys.path.insert(0, f"{ROOT}/writing/figures")
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import scarlet_palette as P
 import printsize as PS
 
@@ -16,7 +16,9 @@ mpl.rcParams.update(PS.RC)
 # "10³" survives (it is in Latin-1). Use mathtext, and keep it in the same sans face.
 mpl.rcParams.update({"mathtext.fontset": "custom", "mathtext.rm": "sans",
                      "mathtext.it": "sans:italic", "mathtext.default": "regular"})
-OUT = os.path.dirname(os.path.abspath(__file__)) + "/panels"
+# 27 Nov 2026, final production: S1_OUT and the *_W_MM / *_AH_MM settings replot panels for the
+# supplementary composites; with none set, the build is the one it always was.
+OUT = os.environ.get("S1_OUT", os.path.dirname(os.path.abspath(__file__)) + "/panels")
 FS = {"axis text": 7.0, "axis label": 8.0, "facet name": 7.5, "key": 7.0, "value": 7.0}
 
 COHORTS = ["HTAN_WUSTL", "Regner_2025", "BhatNakshatri_2024", "Fang_2024", "ENCODE_Zhang",
@@ -123,7 +125,7 @@ def panel_b():
     # 105 mm, not 85. At 85 this panel sat narrower than its slot beside a and left a band of white
     # at the right edge of the composite. The aspect drops from 0.80 to 0.68 at the same time, so
     # the panel gets wider without also getting taller: 85 x 83 mm becomes about 105 x 87 mm.
-    W = PS.mm(105.0)
+    W = PS.mm(float(os.environ.get("S1B_W_MM", 105.0)))
     PAD = PS.mm(0.6)
     probe = plt.figure(figsize=(W, 2.0), dpi=300)
     h_k = PS.text_in(probe, "Ag", FS["key"])[1]; plt.close(probe)
@@ -171,13 +173,13 @@ def panel_d():
                      f"{DN.get(r['d1'],r['d1'])} vs {DN.get(r['d2'],r['d2'])}", r["compartment"])
                     for r in rows), key=lambda x: x[1])
     print("  d: " + ", ".join(f"{a} {b:.3f}" for a, b, _, _ in items))
-    W = PS.HALF; PAD = PS.mm(0.6)
+    W = PS.mm(float(os.environ.get("S1D_W_MM", PS.HALF_MM))); PAD = PS.mm(0.6)
     probe = plt.figure(figsize=(W, 2.0), dpi=300)
     w_lab = PS.widest(probe, [a for a, _, _, _ in items], FS["axis text"])
     h_k = PS.text_in(probe, "Ag", FS["key"])[1]; plt.close(probe)
     left = PAD + w_lab + PS.mm(2.5)
     aw = W - left - PAD - PS.mm(6.0)
-    ah = PS.mm(26.0); bottom = PAD + PS.mm(8.0)
+    ah = PS.mm(float(os.environ.get("S1D_AH_MM", 26.0))); bottom = PAD + PS.mm(8.0)
     H = bottom + ah + PS.mm(1.2) + 2 * (h_k + PS.mm(0.9)) + PAD
     fig = plt.figure(figsize=(W, H), dpi=300)
     ax = fig.add_axes([left / W, bottom / H, aw / W, ah / H])
@@ -234,11 +236,11 @@ def panel_c():
     print(f"  c: {n_pk:,} peaks, widths {w.min()}-{w.max()} bp (median {int(np.median(w))}), "
           f"distal >1 kb = {1-frac[0]:.1%}")
     for (a, b, nm), f in zip(BINS, frac): print(f"       {nm.replace(chr(10),' '):16} {f:6.1%}")
-    W = PS.HALF; PAD = PS.mm(0.6)
+    W = PS.mm(float(os.environ.get("S1C_W_MM", PS.HALF_MM))); PAD = PS.mm(0.6)
     probe = plt.figure(figsize=(W, 2.0), dpi=300)
     h_k = PS.text_in(probe, "Ag", FS["key"])[1]; plt.close(probe)
     left, bottom = PAD + PS.mm(9.0), PAD + PS.mm(12.0)
-    aw = W - left - PAD; ah = PS.mm(30.0)
+    aw = W - left - PAD; ah = PS.mm(float(os.environ.get("S1C_AH_MM", 30.0)))
     H = bottom + ah + PS.mm(1.2) + 2 * (h_k + PS.mm(0.9)) + PAD
     fig = plt.figure(figsize=(W, H), dpi=300)
     ax = fig.add_axes([left / W, bottom / H, aw / W, ah / H])

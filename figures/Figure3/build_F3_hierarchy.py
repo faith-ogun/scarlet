@@ -42,7 +42,8 @@ NB = 15   # axis bins for the curve panels; 19 and 25 both left a spurious notch
 
 
 def outdir(letter):
-    d = f"{PAN}/{letter}"
+    # 27 Nov 2026: F3_OUT sends a resized build to the reconstruction bundle instead
+    d = os.environ.get("F3_OUT") or f"{PAN}/{letter}"
     os.makedirs(d, exist_ok=True)
     return d
 
@@ -202,7 +203,8 @@ def panel_c():
     one. The b2 term tests exactly that, and it is negative with p < 1e-13 in all four cohorts.
     """
     s = load()
-    fig = plt.figure(figsize=(PS.mm(170), PS.mm(55)))
+    fig = plt.figure(figsize=(PS.mm(float(os.environ.get("F3C_W", 170))),
+                              PS.mm(float(os.environ.get("F3C_H", 55)))))
     ks = sorted(COHORT)
     lo, hi = s["differentiation_axis"].quantile([0.02, 0.98])
     L, B, W, H, GX = 0.062, 0.235, 0.202, 0.610, 0.037
@@ -313,8 +315,10 @@ def panel_d():
     rows = sorted(reps, key=lambda t: -position(t))     # basal end at the top
     share = {t: len(groups[tuple(elig.loc[t].notna())]) - 1 for t in rows}
 
-    fig = plt.figure(figsize=(PS.mm(170), PS.mm(68)))
-    ax = fig.add_axes([0.112, 0.275, 0.610, 0.575])
+    WD, HD = float(os.environ.get("F3D_W", 170)), float(os.environ.get("F3D_H", 68))
+    compact = WD < 150          # 27 Nov 2026: a 103 mm build laid out in millimetres
+    fig = plt.figure(figsize=(PS.mm(WD), PS.mm(HD)))
+    ax = fig.add_axes([19.0 / WD, 0.275, 54.0 / WD, 0.575] if compact else [0.112, 0.275, 0.610, 0.575])
     # SAME RAMP AS FIGURE 1C AND FIGURE 2e, WHICH USE RdBu_r CLIPPED AT THE 95TH PERCENTILE, but
     # only its red half, and the reason is a property of the file rather than a design choice.
     # `chromVAR_markerTFs_celltype_v3.csv` is a ONE-SIDED MARKER TEST: all 1,699 of its MeanDiff
@@ -364,21 +368,23 @@ def panel_d():
     ax.text(-0.6, len(rows) + 1.25, "labels ordered by mean differentiation axis", fontsize=AXIS,
             ha="left", va="bottom", color=P.GRAY, clip_on=False)
 
-    cax = fig.add_axes([0.762, 0.400, 0.012, 0.430])
+    cax = fig.add_axes([76.0 / WD, 0.400, 1.8 / WD, 0.430] if compact else [0.762, 0.400, 0.012, 0.430])
     cb = fig.colorbar(plt.cm.ScalarMappable(norm=plt.Normalize(0, lim), cmap=cmap), cax=cax,
                       extend="max")
     cb.set_label("motif enrichment vs\nall other labels", fontsize=AXIS, labelpad=3)
     cb.ax.tick_params(labelsize=AXIS, length=2, width=0.4, pad=1.5)
     cb.outline.set_linewidth(0.4)
 
-    sx = fig.add_axes([0.858, 0.400, 0.085, 0.430]); sx.axis("off")
+    sx = fig.add_axes([88.5 / WD, 0.400, 13.5 / WD, 0.430] if compact else [0.858, 0.400, 0.085, 0.430])
+    sx.axis("off")
     for k, q in enumerate([5, 20, 60]):
         sx.scatter(0.12, 0.70 - k * 0.22, s=8 + 62.0 * min(q, 60) / 60, c="#B8BDC7",
                    linewidths=0.25, edgecolors="white", transform=sx.transAxes, clip_on=False)
         sx.text(0.40, 0.70 - k * 0.22, f"{q}{'+' if q == 60 else ''}", fontsize=AXIS,
                 va="center", transform=sx.transAxes, color=P.GRAY)
     sx.text(0.0, 0.90, "$-$log$_{10}$ FDR", fontsize=AXIS, transform=sx.transAxes, color=P.GRAY)
-    fig.text(0.762, 0.300, "+n = others marking the\nsame set of labels",
+    fig.text(76.0 / WD if compact else 0.762, 0.300,
+             "+n = others marking\nthe same set of labels" if compact else "+n = others marking the\nsame set of labels",
              fontsize=AXIS, color=P.GRAY, va="top", linespacing=1.5)
 
     PS.audit(fig, {"motifs": AXIS, "labels": AXIS, "n": AXIS, "key": AXIS}, "F3d motif cascade")

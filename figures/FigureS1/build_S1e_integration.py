@@ -7,14 +7,14 @@ mpl.use("Agg")
 import matplotlib.pyplot as plt
 
 ROOT = "/path/to/scarlet"
-sys.path.insert(0, f"{ROOT}/writing/figures")
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import scarlet_palette as P
 import printsize as PS
 
 mpl.rcParams.update(PS.RC)
 mpl.rcParams.update({"mathtext.fontset": "custom", "mathtext.rm": "sans",
                      "mathtext.it": "sans:italic", "mathtext.default": "regular"})
-OUTDIR = os.path.dirname(os.path.abspath(__file__)) + "/panels"
+OUTDIR = os.environ.get("S1E_OUT", os.path.dirname(os.path.abspath(__file__)) + "/panels")  # 27 Nov 2026
 FS = {"cell type names": 7.0, "axis text": 7.0, "axis label": 8.0, "key": 7.0, "value": 7.0,
       "sub-panel name": 7.5}
 # Both panels are half-width so they tile flush beside each other, as c and d do. Override for

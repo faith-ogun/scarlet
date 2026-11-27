@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 
 ROOT = "/path/to/scarlet"
-sys.path.insert(0, f"{ROOT}/writing/figures")
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import scarlet_palette as P
 import printsize as PS
 
@@ -17,7 +17,7 @@ mpl.rcParams.update({"mathtext.fontset": "custom", "mathtext.rm": "sans",
                      "mathtext.it": "sans:italic", "mathtext.default": "regular"})
 SHARED = f"{ROOT}/analysis/_shared/outputs"
 L5 = f"{ROOT}/analysis/layer5_gwas/outputs/precision_v627812"
-OUT = os.path.dirname(os.path.abspath(__file__)) + "/panels"
+OUT = os.environ.get("F2_OUT", os.path.dirname(os.path.abspath(__file__)) + "/panels")  # 27 Nov 2026
 FS = {"stage": 8.0, "card label": 7.0, "card number": 12.0, "card body": 7.0,
       "axis text": 7.0, "axis label": 8.0, "point labels": 7.0, "key": 7.0, "value": 7.0,
       "sub-panel name": 7.5}
@@ -120,22 +120,30 @@ def panel_c():
           for r in csv.DictReader(open(need(f"{L5}/l5_measured_breadth_screen.csv")))}
     keys = sorted(set(ex) & set(me))
     if len(keys) != 528: print(f"    NOTE: {len(keys)} joinable tests, not 528")
+    # ONE CORRECTION RULE FOR EVERY BAR, 27 Nov 2026. The exact nulls' stored padj are BH within
+    # trait and the measured null's is BH across all 528, so the old bars set 30 (within trait)
+    # against 14 (across 528), while the Results quote 22 against 14. Every bar now reads the
+    # across-528 values from l5_padj_flat528.py, which asserts the counts: 22, 3, 3, 14.
+    fl = {(r["set"], r["trait"]): r
+          for r in csv.DictReader(open(need(f"{L5}/l5_padj_flat528.csv")))}
+    assert set(fl) == set(keys), "l5_padj_flat528.csv does not cover the 528 tests"
 
     # NO SUBTYPE HUES IN THIS PANEL. Figure 2c beside it colours the four subtypes, so purple read
     # as Luminal TamR and red as Basal when they were only meant to be nulls. FIGURE_DESIGN_SPEC
     # part 1 rule 1 reserves subtype hues for subtypes, and within one figure that reservation has
     # to hold across panels. Teal and navy are not in the subtype or compartment palettes.
-    NULLS = [("length only", "padj_uniform", ex, "#9CA3AF"),
-             ("DAR-set membership", "padj_breadth", ex, "#0E7C7B"),
-             ("  strict, + set size", "padj_shuffled_breadth", ex, "#7FBFBE"),
-             ("measured accessibility", "padj_measured", me, "#1A2744")]
+    NULLS = [("length only", "padj528_uniform", fl, "#9CA3AF"),
+             ("DAR-set membership", "padj528_breadth", fl, "#0E7C7B"),
+             ("  strict, + set size", "padj528_shuffled_breadth", fl, "#7FBFBE"),
+             ("measured accessibility", "padj528_measured", fl, "#1A2744")]
     surv = {lab: sum(1 for k in keys if float(src[k][c]) < 0.05) for lab, c, src, _ in NULLS}
-    for lab, c, src, _ in NULLS: print(f"  d: {lab:26} {surv[lab]:>3} of {len(keys)} clear padj < 0.05")
+    for lab, c, src, _ in NULLS: print(f"  c: {lab:26} {surv[lab]:>3} of {len(keys)} clear BH q < 0.05 across 528")
+    assert [surv[l] for l, _, _, _ in NULLS] == [22, 3, 3, 14], "Figure 2c counts drifted from Table SM14"
 
-    u30 = [k for k in keys if float(ex[k]["padj_uniform"]) < 0.05]
-    print(f"     of the {len(u30)} that clear the length-only null, under MEASURED breadth "
-          f"{sum(1 for k in u30 if float(me[k]['padj_measured'])<0.05)} survive; "
-          f"under DAR-SET breadth {sum(1 for k in u30 if float(ex[k]['padj_breadth'])<0.05)}")
+    ulen = [k for k in keys if float(fl[k]["padj528_uniform"]) < 0.05]
+    print(f"     of the {len(ulen)} that clear the length-only null, under MEASURED breadth "
+          f"{sum(1 for k in ulen if float(fl[k]['padj528_measured'])<0.05)} survive; "
+          f"under DAR-SET breadth {sum(1 for k in ulen if float(fl[k]['padj528_breadth'])<0.05)}")
 
     # 85 mm, single column, the two halves STACKED. At 170 with them side by side this panel
     # forced everything else in the figure into a full-width row; stacked it tiles in a
@@ -248,13 +256,16 @@ def panel_b():
 
     RIGHT, chr17 at five-megabase resolution, which is where the argument is actually won. The
     enrichment is not spread along chr17, it is FOCAL: **796 of HER2's 1,919 chr17 opened regions,
-    41%, fall in the single bin containing ERBB2 at 39.7 Mb**, and that is also the bin with the
-    highest copy number, 0.266 against a chromosome background near zero. The first 25 Mb carries
+    41%, fall in the single bin containing ERBB2 at 39.7 Mb**. With the corrected three-sample HER2
+    track (27 Nov 2026) that bin's mean copy number is 0.200 and the chromosome's maximum is 0.253
+    at 25-30 Mb, driven by I_HT374B1 (0.576 there, 0.069 at ERBB2); with the old two samples the
+    ERBB2 bin was the maximum at 0.266. The panel's claim is co-elevation along 17q, not a shared peak. The first 25 Mb carries
     NEGATIVE copy number and essentially no opened regions. Copy number and apparent accessibility
     rise and fall together along one chromosome, which no argument about biology explains.
 
     The copy-number track is the mean over the HER2 samples in cnv_persample_pseudobulk_v4.csv, which
-    is TWO samples, and the panel says so. It is a log-ratio centred near zero, not a copy state.
+    is THREE samples since 27 Nov 2026 (T_HT214B1, I_HT365B1, I_HT374B1; it was two under the old
+    first-nucleus assignment), and the legend says so. It is a log-ratio centred near zero, not a copy state.
     """
     bg = collections.Counter()
     for r in csv.DictReader(open(need(f"{ROOT}/analysis/reactivation/outputs/s5_peak_breadth_measured.csv"))):
@@ -280,9 +291,11 @@ def panel_b():
     for r in csv.DictReader(open(need(f"{ROOT}/analysis/reactivation/outputs/s5_peak_breadth_measured.csv"))):
         if r["seqnames"] == "chr17": b17[int(r["start"]) // BIN] += 1
     nD, nB = sum(d17.values()), sum(b17.values())
-    s2sub = {}
-    for r in csv.DictReader(open(need(f"{ROOT}/analysis/composition/outputs/cellcoldata_v511503.csv"))):
-        s2sub.setdefault(r["Sample"], r["SubtypeDerived"])
+    # CORRECTED 27 NOV 2026: the HER2 samples were picked by the label of each sample's first
+    # listed nucleus, which found two. They now come from the plurality rule in
+    # analysis/cnv_malignancy/scripts/firstpass_sample_subtype.py, which finds three.
+    s2sub = {r["sample"]: r["subtype"] for r in csv.DictReader(open(need(
+        f"{ROOT}/analysis/cnv_malignancy/outputs/firstpass_sample_subtype.csv")))}
     prof = [r for r in csv.DictReader(open(need(f"{ROOT}/analysis/cnv_malignancy/outputs/cnv_persample_pseudobulk_v4.csv")))
             if r["seq"] == "chr17"]
     hcols = [c for c in prof[0] if c not in ("coordkey", "seq", "start") and s2sub.get(c) == "HER2"]
@@ -813,7 +826,7 @@ def panel_a():
 
     # FULL WIDTH. The schematic that used to sit beside this was retired on 27 September, so
     # this is now panel a and takes the whole row. 170 mm is the page; 180 would overrun it.
-    W = PS.FULL
+    W = PS.mm(float(os.environ.get("F2A_WIDTH_MM", PS.FULL_MM)))   # 27 Nov 2026: reconstruction override
     probe = plt.figure(figsize=(W, 3.0), dpi=300)
     h_k = PS.text_in(probe, "Ag", FS["key"])[1]
     h_xl = PS.text_in(probe, "Ag", FS["axis label"])[1]
@@ -1029,7 +1042,7 @@ def panel_e():
     REBUILT 3 November 2026. The 27 September build scored all 23 states against the mean of
     AlphaGenome's two breast ATAC tracks, so the immune columns went negative at mid-breadth and the
     panel read that as the model failing on restricted chromatin. The 4 October crossed-track test
-    (analysis log, P151) showed the query was the limit: scored against a matched lymphoid track,
+    (the project's analysis log) showed the query was the limit: scored against a matched lymphoid track,
     B_cell, CD4_T, CD8_T, NK and Treg all turn positive, and the breast track on those same cells is
     negative. The negative immune block is therefore not evidence about the model and is no longer
     drawn. The old build is in `panels/e/_superseded_2026-11-03/`.
@@ -1145,9 +1158,9 @@ def panel_e():
     axb = fig.add_axes([left / W, (PAD + PS.mm(3.2) + h_xl + PS.mm(2.6)) / H, aw / W, bar_h / H])
     x = np.arange(len(C["bins"]))
     axb.bar(x - 0.19, C["ceiling"], width=0.36, color="#C3CAD2", linewidth=0,
-            label="two real breast measurements")
+            label="measured arms, pairwise")   # 27 Nov 2026: mean over the 3 arm pairs, not 2 maps
     axb.bar(x + 0.19, C["ag"], width=0.36, color="#1F6FB2", linewidth=0,
-            label="AlphaGenome, no breast track")
+            label="AlphaGenome against each arm")
     for xi, (c_, a_) in enumerate(zip(C["ceiling"], C["ag"])):
         axb.text(xi + 0.19, a_ + 0.015, f"{a_:.2f}", fontsize=FS["key"], ha="center",
                  va="bottom", color="#1F6FB2")
@@ -1160,6 +1173,9 @@ def panel_e():
         axb.spines[sp].set_linewidth(0.5); axb.spines[sp].set_color("#555555")
     axb.set_xlabel("contact, distance between the two ends (kb)", fontsize=FS["axis label"],
                    labelpad=2)
+    # 27 Nov 2026: the statistic, named. Both bars are Spearman rho averaged over the three HiChIP
+    # arms (luminal, basal, HER2), reproduced to four decimals from predicted_vs_measured_contact.tsv
+    axb.set_ylabel("Spearman rho", fontsize=FS["key"], labelpad=2)
     axb.legend(fontsize=FS["key"], frameon=False, loc="upper right", handlelength=1.0,
                handletextpad=0.4, borderaxespad=0.1, labelspacing=0.2)
     ok = PS.audit(fig, FS, "Figure 2e")

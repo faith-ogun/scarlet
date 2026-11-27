@@ -18,12 +18,14 @@ import scarlet_palette as P
 ROOT = "/path/to/scarlet"
 L3 = f"{ROOT}/analysis/layer3_peak2gene/outputs"
 BWD = f"{ROOT}/writing/figures/gtracks_data"
-OUT = f"{HERE}/panels/i"
+OUT = os.environ.get("F6I_OUT", f"{HERE}/panels/i")
 matplotlib.rcParams.update(PS.RC)
 # two thirds of the page, so a 7 pt label drawn on a 170 mm canvas prints at 4.7 pt. The panel's
 # own size and proportion do not change, only the point sizes on it, so the type lands on the 7 pt
 # floor after her scale. Change PLACED_MM if the layout moves.
-DRAWN_MM, PLACED_MM = 170.0, 113.0
+# 27 Nov 2026: overridable for the reconstruction (full width: F6I_DRAWN_MM=F6I_PLACED_MM=162)
+DRAWN_MM = float(os.environ.get("F6I_DRAWN_MM", 170.0))
+PLACED_MM = float(os.environ.get("F6I_PLACED_MM", 113.0))
 K = DRAWN_MM / PLACED_MM
 AXIS, LAB = PS.AXIS_PT * K, PS.LABEL_PT * K
 
@@ -38,9 +40,9 @@ NBIN = 1400
 # shared-scale note grew into the peak-tick track and the bottom margin could not hold a 1.5x tick
 # label, axis label and coordinate line. The text-bearing bands are now sized in mm THAT SCALE WITH
 # K and the arc track takes whatever is left, so the panel re-lays itself out if PLACED_MM changes.
-H_MM = 92.0
+H_MM = float(os.environ.get("F6I_H_MM", 92.0))
 BOT_MM = 10.0 * K          # x tick labels, axis label and the coordinate line
-GENE_MM = 12.0 * K         # three rows of gene models, plus the top row's own name
+GENE_MM = float(os.environ.get("F6I_GENE_MM", 12.0)) * K   # three rows of gene models, plus the top row's own name
 COV_MM, COVGAP_MM = 6.4, 1.1   # one coverage trace; not text, so it does not scale
 PEAK_MM = 2.4              # the linked-peak tick track
 GAP_MM = 2.0
@@ -102,13 +104,13 @@ def build():
     lk = links()
     tss = {r.symbol: (r.start if r.strand == "+" else r.end) for r in g.itertuples()}
 
-    fig = plt.figure(figsize=(PS.mm(170), PS.mm(H_MM)))
+    fig = plt.figure(figsize=(PS.mm(DRAWN_MM), PS.mm(H_MM)))
     # THE SUBTYPE ROW LABELS ARE BOLD AND THE FIRST VERSION SIZED THE GUTTER AT NORMAL WEIGHT,
     # so "Luminal TamR" overran it and PS.audit reported a left-edge clip. Measure each string at
     # the weight it is actually drawn in.
     lefts = [s.replace("_", " ") for s in SUBS]
     L = max(PS.widest(fig, lefts, AXIS, weight="bold"),
-            PS.widest(fig, ["linked peaks"], AXIS)) / PS.mm(170) + 0.020
+            PS.widest(fig, ["linked peaks"], AXIS)) / PS.mm(DRAWN_MM) + 0.020
     R = 0.988
     W = R - L
     xs = np.linspace(A, B, NBIN) / 1e6

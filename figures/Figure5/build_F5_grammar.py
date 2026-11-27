@@ -46,7 +46,7 @@ CCOL = {"malignant epithelial": P.COMPARTMENT["Malignant epithelial"],
 
 
 def outdir(letter):
-    d = f"{PAN}/{letter}"
+    d = os.environ.get("F5_OUT") or f"{PAN}/{letter}"   # 27 Nov 2026: final production override
     os.makedirs(d, exist_ok=True)
     return d
 
@@ -209,7 +209,9 @@ def panel_a():
 
     cax = fig.add_axes([0.868, b0 + gh * 0.62, 0.011, gh * 0.34])
     cb = fig.colorbar(im, cax=cax, extend="max")
-    cb.set_label("share of that cell type's seqlets", fontsize=AXIS, labelpad=3)
+    # The denominator is all positive-contribution seqlets in the cell type (all 73 motif
+    # clusters), so the label says positive seqlets
+    cb.set_label("share of that cell type's positive seqlets", fontsize=AXIS, labelpad=3)
     cb.ax.tick_params(labelsize=AXIS, length=2, width=0.4, pad=1.5)
     cb.outline.set_linewidth(0.4)
     PS.audit(fig, {"motifs": AXIS, "cell types": AXIS, "key": AXIS}, "F5a lexicon")
@@ -234,9 +236,9 @@ def panel_b():
     fig = plt.figure(figsize=(PS.mm(85), PS.mm(68)))
     ax = fig.add_axes([0.150, 0.190, 0.815, 0.720])
     x = cnt.index.to_numpy()
-    ax.bar(x, cnt["keep"], color=P.RED, width=0.78, zorder=3, label="corroborated")
+    ax.bar(x, cnt["keep"], color=P.RED, width=0.78, zorder=3, label="lexicon member")  # 27 Nov 2026: was "corroborated"
     ax.bar(x, cnt["low"], bottom=cnt["keep"], color=P.GRAYLT, width=0.78, zorder=3,
-           label="one pattern, or below the support floor")
+           label="not in the lexicon")  # 27 Nov 2026: one pattern, or below the floor
     tot = cnt.sum(axis=1)
     for k, v in tot.items():
         if v:
@@ -317,6 +319,16 @@ def panel_c():
     edges = np.arange(0, 470, 10)
     mid = edges[:-1] + 5
     show = mid <= 200
+    # 27 Nov 2026: the grammar tables store motif names as labels from before the full TOMTOM
+    # parse, so motif 45 still reads "forkhead or SOX" there. Rows are still picked by those stored
+    # labels; the TITLE now prints each motif's current name, looked up by motif number, with the
+    # m-number when two lexicon motifs share a name, as panel a does.
+    _cur = pd.read_csv(f"{G}/g4_motifs_named.csv").set_index("motif").motif_name
+    _dup = set(_cur[_cur.duplicated(keep=False)])
+
+    def _disp(mo):
+        n = _cur[int(mo)]
+        return f"{n} m{int(mo)}" if n in _dup else n
     for i, (ct, na, nb) in enumerate(pick):
         r = h[(h.cell_type == ct) & (((h.name_a == na) & (h.name_b == nb)) |
                                      ((h.name_a == nb) & (h.name_b == na)))]
@@ -334,7 +346,8 @@ def panel_c():
         for sp in ("left", "bottom"):
             a3.spines[sp].set_linewidth(0.4)
         a3.set_xlim(0, 200)
-        a3.text(0.0, 1.06, f"{na} + {nb}", transform=a3.transAxes, fontsize=AXIS,
+        ida, idb = (r.motif_a, r.motif_b) if r.name_a == na else (r.motif_b, r.motif_a)
+        a3.text(0.0, 1.06, f"{_disp(ida)} + {_disp(idb)}", transform=a3.transAxes, fontsize=AXIS,
                 ha="left", va="bottom", color=P.INK)
         a3.text(0.97, 0.95, ct.replace("_", " "), transform=a3.transAxes, fontsize=AXIS,
                 ha="right", va="top", color=CCOL[COMPART[ct]])
@@ -560,9 +573,13 @@ def panel_f():
     it = pd.read_csv(f"{G}/g9_interaction_tests.csv")
     fig = plt.figure(figsize=(PS.mm(170), PS.mm(79)))   # 64 + 15, the author 28 Sept
     EPI, IMM = CCOL["malignant epithelial"], CCOL["immune"]
+    # 27 Nov 2026, F5F_HEADINGS=1: the three levels get their own headings on the panel (they were
+    # added by hand before), so the axes give up 4.6 mm at the top. Unset, as before.
+    heads = bool(os.environ.get("F5F_HEADINGS"))
+    AH = 0.7310 if heads else 0.7893
 
     # ---- 1 the anchor works: where the matching motif ranks in its antigen's column -----------
-    ax = fig.add_axes([0.062, 0.1418, 0.205, 0.7893])
+    ax = fig.add_axes([0.062, 0.1418, 0.205, AH])
     ax.hist(rk.pct, bins=np.arange(0, 1.05, 0.05), color=P.RED, zorder=3)
     ax.axvline(0.5, color=P.INK, lw=0.6, ls=(0, (3, 2)), zorder=4)
     frame(ax, "rank of the matching motif\nin its antigen's column", "tests")
@@ -571,7 +588,7 @@ def panel_f():
 
     # ---- 2 the region-level control, both directions ------------------------------------------
     rc = rc.sort_values("log2_ratio")
-    ax2 = fig.add_axes([0.400, 0.1418, 0.205, 0.7893])
+    ax2 = fig.add_axes([0.400, 0.1418, 0.205, AH])
     y = np.arange(len(rc))
     ax2.barh(y, rc.log2_ratio, color=[EPI if t == "Breast" else IMM for t in rc.tissue],
              height=0.68, zorder=3)
@@ -580,7 +597,10 @@ def panel_f():
     # the factor names carry the tissue, so no inline label has to sit anywhere near a bar
     for t, tis in zip(ax2.get_yticklabels(), rc.tissue):
         t.set_color(EPI if tis == "Breast" else IMM)
-    frame(ax2, "log2 own compartment / immune", None)
+    # 27 Nov 2026: was "log2 own compartment / immune", wrong for the blood tracks. g10 divides the
+    # median share of epithelial cell types' summits in the factor's peaks (luminal labels for a
+    # breast track, all epithelial labels for a blood track) by the median share in immune cell types.
+    frame(ax2, "log2 epithelial / immune,\nsummits in the factor's peaks", None)
     ax2.tick_params(axis="y", length=0)
     # Bars are sorted ascending, so the two positive breast bars are the top rows and run right,
     # which leaves the top-left corner the only region of this panel no bar can reach. Both
@@ -588,12 +608,17 @@ def panel_f():
     # bar, because ETS1 at -1.41 spans almost the full width of its row.
     ax2.text(0.03, 0.97, "breast tracks", transform=ax2.transAxes, fontsize=AXIS, color=EPI,
              ha="left", va="top", fontweight="bold")
-    ax2.text(0.03, 0.855, "blood tracks", transform=ax2.transAxes, fontsize=AXIS, color=IMM,
-             ha="left", va="top", fontweight="bold")
+    # 28 Nov 2026: "blood tracks" sits on the boundary between the two groups, between
+    # TFAP2C (the last breast track) and CEBPB (the first blood track); at 0.855 it sat beside TFAP2C
+    # and read as labelling it. Bars run ascending from y = 0, so that boundary is y = n_blood - 0.5.
+    n_blood = int((rc.tissue != "Breast").sum())
+    ax2.text(0.03, n_blood - 0.5 + 0.04, "blood tracks",
+             transform=matplotlib.transforms.blended_transform_factory(ax2.transAxes, ax2.transData),
+             fontsize=AXIS, color=IMM, ha="left", va="center", fontweight="bold")
 
     # ---- 3 and yet the within-region interaction is nothing -----------------------------------
     it = it.sort_values("diff")
-    ax3 = fig.add_axes([0.760, 0.1418, 0.210, 0.7893])
+    ax3 = fig.add_axes([0.760, 0.1418, 0.210, AH])
     y = np.arange(len(it))
     ctrl = it.antigen == "CTCF"
     ax3.barh(y, it["diff"], color=[P.GRAY if c else P.GRAYLT for c in ctrl], height=0.68, zorder=3)
@@ -609,6 +634,18 @@ def panel_f():
     ax3.text(0.99, 0.04, f"{int((it['diff'] > 0).sum())} of {len(it)}\nin the predicted\ndirection",
              transform=ax3.transAxes, fontsize=AXIS, ha="right", va="bottom", color=P.INK,
              linespacing=1.15)
+    if heads:
+        fig.canvas.draw()
+        rend = fig.canvas.get_renderer()
+        HEADS = [(ax, "Motif identity", "the matching motif ranks near the top"),
+                 (ax2, "Region-level cell type", "tracks favour their own compartment"),
+                 (ax3, "Placement within a region", "no cell-type-specific placement")]
+        for a_, h1, h2 in HEADS:
+            x0 = a_.get_tightbbox(rend).transformed(fig.transFigure.inverted()).x0
+            fig.text(x0, 1 - PS.mm(2.6) / PS.mm(79), h1, fontsize=AXIS, fontweight="bold",
+                     color="#1A2744", ha="left", va="baseline")
+            fig.text(x0, 1 - PS.mm(5.9) / PS.mm(79), h2, fontsize=AXIS, color=P.GRAY,
+                     ha="left", va="baseline")
     PS.audit(fig, {"axes": AXIS, "labels": AXIS, "axis labels": LAB}, "F5f external anchor")
     PS.save(fig, f"{outdir('f')}/F5f_external_anchor")
     print(f"      identity: median rank percentile {rk.pct.median():.3f} of {len(rk)} tests")

@@ -33,3 +33,16 @@ Analyses ran on the MeluXina supercomputer (LuxProvide) under Slurm and were ver
 | numpy / pandas / scipy / scikit-learn | 2.3.1 / 2.3.4; 2.3.0 / 2.3.3; 1.16.0 / 1.16.3; 1.7.0 / 1.8.0 | numerical stack |
 | statsmodels | 0.14.6 | regression diagnostics |
 | h5py / anndata | 3.14.0 / 0.12.10 | HDF5 and AnnData objects |
+
+## Figures
+
+The figures were built locally on macOS with these.
+
+| Software | Version | Used for |
+|---|---|---|
+| matplotlib | 3.10.8 | every panel |
+| PyMuPDF / pypdf / Pillow | 1.26.7 / 6.13.2 / 12.0.0 | trimming, composing and checking the figure PDFs |
+| pyBigWig | 0.3.25 | coverage tracks in the locus panels |
+| reportlab | 4.4.10 | legend text in Additional file 2 |
+| Poppler (`pdftocairo`, `pdffonts`) | 26.03.0 | rendering, and the check that every font is embedded |
+| pandoc / WeasyPrint | 3.8.2 / 69.0 | Additional file 1 |

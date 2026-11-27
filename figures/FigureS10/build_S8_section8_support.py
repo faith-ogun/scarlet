@@ -273,7 +273,9 @@ def panel_a():
     # the key sits over the two ENdb rows, whose whole right half is empty, so it is inside the
     # plotting area, clear of every mark, and next to the marks it names
     keydot(ax, 0.655, 0.245, P.INK, "testable against the map", ms=3.2, weight="bold")
-    keydot(ax, 0.655, 0.09, P.GRAYLT, "as deposited", ms=3.2)
+    # 27 Nov 2026: "comparison universe", not "as deposited": the GTEx row starts from
+    # SCARLET's own 67,301 links and the ENdb rows from the 3,245 usable of 3,494 records.
+    keydot(ax, 0.655, 0.09, P.GRAYLT, "comparison universe", ms=3.2)
     print("  a  instrument coverage")
     for name, raw, testable in rows:
         print(f"       {name:30} {raw:>7,} -> {testable:>7,}   "

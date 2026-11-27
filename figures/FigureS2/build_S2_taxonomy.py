@@ -7,12 +7,14 @@ mpl.use("Agg")
 import matplotlib.pyplot as plt
 
 ROOT = "/path/to/scarlet"
-sys.path.insert(0, f"{ROOT}/writing/figures")
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import scarlet_palette as P
 import printsize as PS
 
 mpl.rcParams.update(PS.RC)
-OUT = os.path.dirname(os.path.abspath(__file__)) + "/panels"
+# 27 Nov 2026, final production: S2_OUT and the *_W_MM settings replot c to f for the paired
+# supplementary layout; with none set, the build is the one it always was.
+OUT = os.environ.get("S2_OUT", os.path.dirname(os.path.abspath(__file__)) + "/panels")
 FS = {"cell type names": 7.0, "compartment names": 7.0, "axis text": 7.0,
       "axis label": 8.0, "key": 7.0, "value": 7.0, "sub-panel name": 7.5}
 
@@ -92,7 +94,7 @@ def panel_c():
         s = sorted(stat[label], key=lambda k: stat[label][k][1])
         print(f"     {label:16} lowest {', '.join(f'{k} {stat[label][k][1]:.2f}' for k in s[:3])}")
 
-    W = PS.mm(105.0)   # 85 left a band of white at the composite's right edge
+    W = PS.mm(float(os.environ.get("S2C_W_MM", 105.0)))   # 85 left a band of white at the composite's right edge
     probe = plt.figure(figsize=(W, 4.0), dpi=300)
     names = [c.replace("_", " ") for c in ORDER]
     w_ct = PS.widest(probe, names, FS["cell type names"])
@@ -153,7 +155,7 @@ def panel_d():
     for ct, dom, f in sorted(single, key=lambda x: -x[2]):
         print(f"     effectively single-source: {ct:24} {f:.1%} {NICE[dom]}")
 
-    W = PS.mm(105.0)   # 85 left a band of white at the composite's right edge
+    W = PS.mm(float(os.environ.get("S2D_W_MM", 105.0)))   # 85 left a band of white at the composite's right edge
     probe = plt.figure(figsize=(W, 4.0), dpi=300)
     names = [c.replace("_", " ") for c in ORDER]
     w_ct = PS.widest(probe, names, FS["cell type names"])
@@ -309,7 +311,7 @@ def _cnv_footer(fig, W, H, PAD, h_k, n_unk):
 
 def panel_e():
     THR, st, n_unk = _cnv()
-    m = _cnv_frame(115.0); W = m["W"]   # matched to f; the pair must be the same size
+    m = _cnv_frame(float(os.environ.get("S2EF_W_MM", 115.0))); W = m["W"]   # matched to f; the pair must be the same size
     PAD, GAP, BR = PS.mm(0.6), PS.mm(1.1), PS.mm(0.9)
     left = PAD + m["w_comp"] + GAP + BR + GAP + m["w_ct"] + PS.mm(1.0)
     aw = W - left - PAD - PS.mm(2.0)
@@ -354,7 +356,7 @@ def panel_e():
 
 def panel_f():
     THR, st, n_unk = _cnv()
-    m = _cnv_frame(115.0); W = m["W"]   # 5 mm wider than e: f carries two numeric columns
+    m = _cnv_frame(float(os.environ.get("S2EF_W_MM", 115.0))); W = m["W"]   # 5 mm wider than e: f carries two numeric columns
     PAD, GAP, BR, NUMGAP = PS.mm(0.6), PS.mm(1.1), PS.mm(0.9), PS.mm(1.6)
     left = PAD + m["w_comp"] + GAP + BR + GAP + m["w_ct"] + PS.mm(1.0)
     # the two numeric columns hang off the right of the bars, so they are reserved here rather
@@ -388,7 +390,7 @@ def panel_f():
     ax.set_yticks(range(NR)); ax.set_yticklabels(m["names"], fontsize=FS["cell type names"])
     frame(ax, "nuclei above the gate (%)")
     rowlabels(ax, aw, m["w_ct"], m["w_comp"], GAP, BR, PS.mm(1.0))
-    fig.text(PAD / W, (bottom + ah + PS.mm(1.8) + m["h_t"]) / H, "fraction called aneuploid",
+    fig.text(PAD / W, (bottom + ah + PS.mm(1.8) + m["h_t"]) / H, "fraction above the copy-number gate",
              fontsize=FS["sub-panel name"], fontweight="bold", color="#1A2744", va="baseline")
     fig.text(PAD / W, (bottom + ah + PS.mm(1.8)) / H,
              "the gate is the 99th percentile of the immune nuclei",

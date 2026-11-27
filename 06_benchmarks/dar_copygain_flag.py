@@ -16,9 +16,12 @@ def need(p):
     return p
 
 
-s2sub = {}
-for r in csv.DictReader(open(need(f"{ROOT}/analysis/composition/outputs/cellcoldata_v511503.csv"))):
-    s2sub.setdefault(r["Sample"], r["SubtypeDerived"])
+# SAMPLE-TO-SUBTYPE, CORRECTED 27 NOV 2026. This used `setdefault` over cellcoldata, i.e. the
+# label of the first nucleus listed per sample, which left 28 of the 53 samples in no subtype and
+# the HER2 profile on two samples. The assignment now comes from firstpass_sample_subtype.py: the
+# plurality SubtypeDerived label among each sample's subtype-labelled nuclei (37/10/3/3).
+s2sub = {r["sample"]: r["subtype"]
+         for r in csv.DictReader(open(need(f"{CNV}/firstpass_sample_subtype.csv")))}
 prof = list(csv.DictReader(open(need(f"{CNV}/cnv_persample_pseudobulk_v4.csv"))))
 cols = [c for c in prof[0] if c not in ("coordkey", "seq", "start")]
 

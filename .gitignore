@@ -12,3 +12,13 @@ __pycache__/
 *.bed.gz
 *.tsv.gz
 *.csv.gz
+
+# figure builds (figures/build_all.sh)
+figures/**/panels/
+figures/**/_cache/
+figures/reconstruction/out/
+figures/**/*.pdf
+figures/**/*.png
+figures/**/*.svg
+figures/Figure6/gtrack_genes_*.csv
+figures/Figure7/gtrack_genes_*.csv

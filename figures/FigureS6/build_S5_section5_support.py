@@ -53,7 +53,7 @@ SEQ_HOUSE = LinearSegmentedColormap.from_list(
 
 
 def outdir(letter):
-    d = f"{PAN}/{letter}"
+    d = os.environ.get("S5_OUT") or f"{PAN}/{letter}"   # 27 Nov 2026: final production override
     os.makedirs(d, exist_ok=True)
     return d
 
@@ -183,8 +183,11 @@ def panel_a():
     # THE COLOURBAR IS HORIZONTAL AND SITS UNDER THE BODY. Vertical, it needs its tick labels
     # and its own caption in the right margin, and at 85 mm that either crops them or takes
     # 12 mm off the 72 sample columns, which are 0.7 mm wide to begin with.
-    fig = plt.figure(figsize=(PS.mm(110), PS.mm(74)))
-    L, B, W, H = 0.290, 0.320, 0.690, 0.505
+    # 27 Nov 2026: S5A_W_MM widens the panel keeping every millimetre offset; unset it is 110 mm
+    WA = float(os.environ.get("S5A_W_MM", 110.0)); sx = 110.0 / WA
+    fig = plt.figure(figsize=(PS.mm(WA), PS.mm(74)))
+    L, B, W, H = 0.290 * sx, 0.320, 1.0 - 0.310 * sx, 0.505
+    ka = (0.690 * 110.0) / (W * WA)
     ax = fig.add_axes([L, B, W, H])
     # EVERY CELL GETS A BORDER. Without one an empty cell and a nearly-empty cell look the same,
     # which is the distinction this panel exists to show.
@@ -203,7 +206,7 @@ def panel_a():
         sp.set_visible(False)
     # the Figure 3 cell-type key, kept as a chip so the row names can stay one colour
     for i, l in enumerate(EPI):
-        ax.add_patch(Rectangle((-0.030 * ns, i + 0.24), 0.019 * ns, 0.52, clip_on=False,
+        ax.add_patch(Rectangle((-0.030 * ka * ns, i + 0.24), 0.019 * ka * ns, 0.52, clip_on=False,
                                facecolor=P.CELLTYPE[l], lw=0, zorder=5))
 
     # the tissue strip, and the dataset strip under it. Two strips because the objection has two
@@ -235,21 +238,22 @@ def panel_a():
     # THE BAR SITS UNDER THE ROW LABELS AND ITS CAPTION SITS UNDER THE BAR. To the right of the
     # bar the caption had 21 mm of canvas and needs 50, so it was cropped; below the bar and
     # left-aligned it uses the empty corner the row labels leave.
-    cax = fig.add_axes([0.035, 0.196, 0.205, 0.023])
+    cax = fig.add_axes([0.035 * sx, 0.196, 0.205 * sx, 0.023])
     cb = fig.colorbar(im, cax=cax, orientation="horizontal")
     cb.set_ticks([0, 0.5, 1])
     cb.ax.tick_params(labelsize=AXIS, length=2, width=0.4, pad=1.5)
     cb.outline.set_linewidth(0.4)
     # the caption goes ABOVE the bar: below it, the bar's own 0.0 / 0.5 / 1.0 sit in the way
-    fig.text(0.035, 0.238, "fraction of the sample's epithelial nuclei", fontsize=AXIS,
+    # 27 Nov 2026: the denominator is the sample's nuclei in these six states, said on the panel
+    fig.text(0.035 * sx, 0.238, "fraction of the sample's nuclei in the six states", fontsize=AXIS,
              color=P.INK, va="baseline")
 
     # the dataset key, two rows under the body, because six names will not sit on one at 85 mm
     for k, d in enumerate(sorted(set(meta.Dataset))):
-        x, y = 0.045 + 0.320 * (k % 3), 0.085 - 0.052 * (k // 3)
-        fig.patches.append(plt.Rectangle((x, y), 0.020, 0.022, transform=fig.transFigure,
+        x, y = (0.045 + 0.320 * (k % 3)) * sx, 0.085 - 0.052 * (k // 3)
+        fig.patches.append(plt.Rectangle((x, y), 0.020 * sx, 0.022, transform=fig.transFigure,
                                          facecolor=DSET_COL[d], lw=0, figure=fig))
-        fig.text(x + 0.028, y + 0.005, DSET_NAME[d], fontsize=AXIS, color=P.INK)
+        fig.text(x + 0.028 * sx, y + 0.005, DSET_NAME[d], fontsize=AXIS, color=P.INK)
 
     PS.audit(fig, {"cell-type names": AXIS, "tissue blocks": AXIS, "dataset key": AXIS,
                    "colourbar": AXIS}, "S5a per-sample composition")
@@ -544,7 +548,7 @@ def panel_c():
     ax.axvline(len(REFS) - 1, color=P.INK, lw=0.9, zorder=6)
     ax.text((len(REFS) - 1) / 2, len(SETS) + 0.30, "two-pole references", fontsize=AXIS,
             ha="center", va="top", color=P.GRAY)
-    ax.text(len(REFS) - 0.5, len(SETS) + 0.30, "Figure 4e", fontsize=AXIS,
+    ax.text(len(REFS) - 0.5, len(SETS) + 0.30, "Figure 5c", fontsize=AXIS,   # 27 Nov 2026: was 4e
             ha="center", va="top", color=P.GRAY)
 
     cbar(fig, im, [0.898, 0.175, 0.012, 0.560], "z vs matched null")

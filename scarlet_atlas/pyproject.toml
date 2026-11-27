@@ -8,8 +8,8 @@ version = "0.1.0"
 description = "Data access and an MCP server for the SCARLET single-nucleus chromatin atlas of the human breast"
 readme = "README.md"
 requires-python = ">=3.10"
-license = "MIT"
-license-files = ["LICENSE"]
+license = "MIT AND CC-BY-4.0"   # MIT for the code, CC BY 4.0 for the bundled data (LICENSE-DATA.md)
+license-files = ["LICENSE", "LICENSE-DATA.md"]
 authors = [{ name = "Faith Ogundimu" }]
 keywords = ["chromatin", "scATAC-seq", "breast cancer", "MCP", "bioinformatics"]
 classifiers = [

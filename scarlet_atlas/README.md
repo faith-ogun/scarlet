@@ -132,4 +132,4 @@ Without `SCARLET_DATA_DIR` the tests are skipped, not passed.
 
 ## Licence
 
-The code is MIT licensed, copyright RCSI University of Medicine and Health Sciences (see `LICENSE`). If you use the data, please cite the article above and the Zenodo deposit.
+The code is MIT licensed, copyright RCSI University of Medicine and Health Sciences (see `LICENSE`). The bundled data files in `src/scarlet_atlas/data/` are under the Creative Commons Attribution 4.0 International licence (CC BY 4.0), not MIT, because they are derived in part from HTAN data shared under CC BY 4.0; `LICENSE-DATA.md` gives the sources and the attribution. If you use the data, please cite the article above and the Zenodo deposit.

@@ -1,0 +1,36 @@
+figure	title	width_mm	height_mm	panels	notes
+Figure 1	Atlas construction and annotation	170	171.5	3	165.8 mm row, outer margins 2.1 mm
+Figure 2	Atlas-scale analytical safeguards	170	159.7	4	162.0 mm row, outer margins 4.0 mm; 165.1 mm row, outer margins 2.5 mm
+Figure 3	Independent evaluation in a held-out cohort	170	120.7	3	
+Figure 4	Epithelial organisation and sample-associated heterogeneity	170	182.7	5	
+Figure 5	Tumour-associated accessibility and inherited risk	170	181.0	4	
+Figure 6	Sequence models and the motif lexicon	170	176.9	2	
+Figure 7	Motif grammar and external checks	170	190.0	4	164.5 mm row, outer margins 2.7 mm
+Figure 8	Candidate enhancer-gene associations	170	119.2	4	163.8 mm row, outer margins 3.1 mm
+Figure 9	Three-dimensional chromatin organisation	170	182.4	5	
+Figure 10	Inherited susceptibility and candidate target genes	170	187.3	5	
+Figure S1	Cohort inventory and per-nucleus quality	170	164.2	2	165.0 mm row, outer margins 2.5 mm
+Figure S2	Per-sample quality and the consensus peak set	170	76.0	2	
+Figure S3	Integration across cohorts and platforms	170	193.4	4	164.8 mm row, outer margins 2.6 mm
+Figure S4	Compartments and agreement with two RNA references	170	212.3	2	170.0 mm row, outer margins 0.0 mm; 168.5 mm row, outer margins 0.8 mm
+Figure S5	Where each state's nuclei were assigned in each reference	170	147.2	1	167.7 mm row, outer margins 1.1 mm
+Figure S6	Transfer confidence, cohort make-up and copy-number score of each state	170	199.8	4	
+Figure S7	Copy number inferred from chromatin accessibility	170	201.7	4	168.8 mm row, outer margins 0.6 mm; 168.5 mm row, outer margins 0.7 mm; 169.5 mm row, outer margins 0.3 mm
+Figure S8	Setting and checking the copy-number gate	170	118.5	3	
+Figure S9	Controls for the breadth-matched null and the subtype region sets	170	150.0	3	167.1 mm row, outer margins 1.5 mm
+Figure S10	Subtype-set intersections and motif-name degeneracy	170	125.5	2	164.2 mm row, outer margins 2.9 mm; 167.1 mm row, outer margins 1.4 mm
+Figure S11	Robustness of the epithelial ordering, and motif selection	170	155.7	2	164.0 mm row, outer margins 3.0 mm
+Figure S12	Sample-associated chromatin neighbourhoods	170	169.7	3	163.4 mm row, outer margins 3.3 mm
+Figure S13	Epithelial composition of normal and tumour tissue	170	158.3	3	
+Figure S14	The tumour-normal shift follows lineage and holds against matched backgrounds	170	150.6	3	163.5 mm row, outer margins 3.3 mm
+Figure S15	Robustness to reference choice and promoter definition	170	127.5	3	163.8 mm row, outer margins 3.1 mm; 163.8 mm row, outer margins 3.1 mm
+Figure S16	Named regions gained and lost in tumour	170	60.9	1	
+Figure S17	Controls on the risk-variant enrichment	170	184.7	4	165.4 mm row, outer margins 2.3 mm
+Figure S18	Sequence-model provenance, held-out performance and motif recurrence	170	161.3	3	167.8 mm row, outer margins 1.1 mm
+Figure S19	Lexicon parameters, motif naming and the unmatched motifs	170	139.2	3	165.1 mm row, outer margins 2.4 mm; 166.6 mm row, outer margins 1.7 mm
+Figure S20	Extended views of the motif grammar, and AlphaGenome against measured accessibility	170	211.3	5	166.6 mm row, outer margins 1.7 mm; 166.2 mm row, outer margins 1.9 mm
+Figure S21	Construction and benchmarking of the peak-to-gene map	170	211.5	6	163.6 mm row, outer margins 3.2 mm; 164.6 mm row, outer margins 2.7 mm; 165.2 mm row, outer margins 2.4 mm
+Figure S22	Controls for lineage-matched contact in primary tumour HiChIP	170	211.4	6	166.7 mm row, outer margins 1.6 mm
+Figure S23	Partitioned heritability across traits, and the original enrichment views	170	151.6	3	
+Figure S24	Locus narrowing and the 41 supported candidate genes	170	201.7	2	
+Figure S25	The 16q23.2 CDYL2 locus	170	116.9	1	

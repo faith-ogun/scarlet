@@ -92,7 +92,7 @@ def need(p):
 
 
 def outdir(letter):
-    d = f"{PAN}/{letter}"
+    d = os.environ.get("F7_OUT") or f"{PAN}/{letter}"   # 27 Nov 2026: final production override
     os.makedirs(d, exist_ok=True)
     return d
 
@@ -419,7 +419,7 @@ def panel_b():
     nothing. Twenty-seven nominate exactly one. Drawing that as counts puts the failure first,
     where a slopegraph buried it in grey lines running to zero.
     (The 85 of 129 and the thirty written here until 1 October 2026 predated the locus unit moving
-    to LD blocks under P127; the panel was always computing the current numbers, only this
+    to LD blocks; the panel was always computing the current numbers, only this
     docstring was stale.)
     """
     print("  b  what the map returns per locus")
@@ -448,7 +448,8 @@ def panel_b():
     assert sum(cnt) == len(tab)
     nom = nn > 0
 
-    W_MM, Hh = 85.0, 62.0
+    # 27 Nov 2026: F7B_W_MM / F7B_H_MM replot as a strip for the supplement; unset, 85 x 62 mm
+    W_MM, Hh = float(os.environ.get("F7B_W_MM", 85.0)), float(os.environ.get("F7B_H_MM", 62.0))
     fig = plt.figure(figsize=(PS.mm(W_MM), PS.mm(Hh)))
     lab = [b[1] for b in bins]
     Lm = PS.widest(fig, lab, AXIS) * 25.4 + 5.5   # tick labels AND the rotated axis label
@@ -682,7 +683,7 @@ def panel_f():
         fig.text((LEFT + (j + 0.5) * CELL) / W, (bot_mm + RH * len(rows) + 2.9) / Hh,
                  SHORT.get(ct, ct), fontsize=AXIS, color=P.INK, rotation=90,
                  ha="center", va="bottom")
-    for j, t in enumerate(["confidence tier", "independent supports"]):
+    for j, t in enumerate(["confidence tier", "support axes met"]):   # 27 Nov 2026 wording
         fig.text((LEFT + gridw + GAP + (j + 0.5) * EV) / W, (bot_mm + RH * len(rows) + 2.9) / Hh,
                  t, fontsize=AXIS, color=P.INK, rotation=90, ha="center", va="bottom")
     # THE COMPARTMENT BANDS SIT DIRECTLY UNDER THE COLUMN LABELS, not at the foot of the panel.
@@ -707,6 +708,18 @@ def panel_f():
     entries += [("ER-positive element", LUMC), ("ER-neutral element", P.INK),
                 ("ER-negative element", BASC), ("", None)]
     entries += [(nm, col) for nm, col, cts in BLOCKS if any(c in order for c in cts)]
+    # 27 Nov 2026: the two right-hand columns get a key. The tier rule and the three axes are those
+    # of analysis/layer3_peak2gene/scripts/a7_confidence_tiers.py; only T1 to T3 can appear here,
+    # because a gene enters the shortlist only with at least one axis met.
+    tiers_here = sorted({v["tier"] for v in g.values()})
+    TRULE = {"T1": "T1  C plus E or N", "T2": "T2  C alone, or E and N", "T3": "T3  E or N alone"}
+    entries += [("", None), ("confidence tier", None)]
+    entries += [(TRULE[t], onesided({"T1": 1.0, "T2": 0.72, "T3": 0.44}[t])) for t in tiers_here]
+    sups = sorted({v["sup"] for v in g.values()})
+    entries += [("", None), ("support axes met, of 3", None)]
+    entries += [(f"{s_}", onesided(0.30 + 0.35 * s_)) for s_ in sups]
+    entries += [("", None), ("C  CRISPRi hit", None), ("E  GTEx breast eGene", None),
+                ("N  nearest gene agrees", None)]
     for k_, (txt, col) in enumerate(entries):
         if not txt:
             continue
@@ -766,7 +779,7 @@ def panel_e():
 
     sup = summ["independent support"]
     obs, nullmean = int(sup["observed_in_fachal"]), float(sup["null_mean"])
-    assert (int(sup["n_genes"]), obs) == (41, 19), "the supported foreground moved; check P124"
+    assert (int(sup["n_genes"]), obs) == (41, 19), "the supported foreground moved; check the supported-gene table"
     assert (null >= obs).sum() == 0, "a null draw reached the observed; the p is no longer 1e-4"
 
     print(f"      loci: full {cnt[0]}, partial {cnt[1]}, discordant {cnt[2]}, "

@@ -12,14 +12,14 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import LinearSegmentedColormap, TwoSlopeNorm
 
 ROOT = "/path/to/scarlet"
-sys.path.insert(0, f"{ROOT}/writing/figures")
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import scarlet_palette as P          # noqa: E402
 import scarlet_figstyle as FSTY      # noqa: E402
 import printsize as PS               # noqa: E402
 
 mpl.rcParams.update(PS.RC)
 CNV = f"{ROOT}/analysis/cnv_malignancy/outputs"
-OUT = os.path.dirname(os.path.abspath(__file__)) + "/panels"
+OUT = os.environ.get("S21_OUT", os.path.dirname(os.path.abspath(__file__)) + "/panels")  # 27 Nov 2026
 
 VER = "v5"        # bin-level tables for a to d, pulled from MeluXina 10 October
 VER_E = "v5"      # per-cell scores for e
@@ -218,16 +218,26 @@ def chr_axis(ax, ticks, bounds, aw_in, fontsize, h_chr, band_h_in=None):
             facecolor=(P.GRAYLT if k % 2 else FSTY.tint(P.GRAYLT, 0.55)),
             edgecolor="none", clip_on=False, zorder=5))
         prev = b
+    # 27 Nov 2026: STILL ONE ROW, BUT NO LONGER ONLY THE CHROMOSOMES WIDE ENOUGH FOR THEIR OWN
+    # NUMBER. A number may overhang its band into an unlabelled neighbour, so after chr12 the small
+    # chromosomes are numbered alternately instead of not at all; a label is drawn only if it clears
+    # the previous label by 0.5 mm. Bands still delimit every chromosome.
+    upi = n_cols / aw_in                                   # columns per inch along the axis
+    last_right, keep = -1e9, []
+    for (x, lab), w in zip(ticks, w_lab):
+        left_, right_ = x - w / 2 * upi, x + w / 2 * upi
+        if left_ >= last_right + PS.mm(0.5) * upi and left_ >= -0.2 * w * upi and right_ <= n_cols + 0.2 * w * upi:
+            keep.append(lab); last_right = right_
     shown = 0
     for (x, lab), sp, w in zip(ticks, spans, w_lab):
-        if sp < w * 1.05:
+        if lab not in keep:
             continue
         shown += 1
         ax.annotate(lab, xy=(x, 0), xycoords=("data", "axes fraction"),
                     xytext=(0, -(PS.mm(0.7) + bh_in + PS.mm(0.8)) * 72),
                     textcoords="offset points",
                     ha="center", va="top", clip_on=False, fontsize=fontsize, color=P.GRAY)
-    unl = [t[1] for t, sp, w in zip(ticks, spans, w_lab) if sp < w * 1.05]
+    unl = [t[1] for t in ticks if t[1] not in keep]
     print(f"  chromosome axis: {len(ticks)} bands, {shown} numbered on one row"
           + (f", too narrow to number: {', '.join(unl)}" if unl else ""))
     return bh_in + PS.mm(1.3)
@@ -505,7 +515,7 @@ def panel_c():
     print(f"  {Hm.shape[0]} samples x {Hm.shape[1]:,} bins")
 
     pos = onc_columns(seq, start, idx)
-    nlab = f"{Hm.shape[0]} tumour samples"
+    nlab = f"{Hm.shape[0]} samples with\nmalignant epithelial nuclei"   # not all are tumour tissue; two lines to fit
     f = heatmap_frame([], nlab, gene_labels_for(pos, Hm.shape[1]), 40.0, width=PS.HALF)
     H = f["H"]
     Wc = f["W"]
@@ -560,7 +570,7 @@ def panel_d():
     # MEASURED, because the first build cropped at the bottom and the right: the compartment
     # names are rotated 38 degrees so their height depends on their length, and the two
     # colourbars each need room for their widest tick word.
-    xlab2 = f"{Ms.shape[1]} tumour samples, ordered by amplification burden"
+    xlab2 = f"{Ms.shape[1]} samples, ordered by amplification burden"
     probe = plt.figure(figsize=(W, PS.mm(60)), dpi=300)
     w_gene = PS.widest(probe, genes, FS["tick label"], style="italic")
     h_cmp = max(PS.text_in(probe, COMPLAB[c], FS["tick label"], rotation=38)[1] for c in comps)
@@ -689,9 +699,11 @@ def robustness_data():
     return _ROB
 
 
-def _gate_axes(xlab_lines, ylab_lines, ah_mm, key_rows=0):
-    """Shared 85 mm geometry for the three gate panels, so e, f and g sit on one baseline."""
-    Wg = PS.HALF
+def _gate_axes(xlab_lines, ylab_lines, ah_mm, key_rows=0, w_mm=None):
+    """Shared 85 mm geometry for the three gate panels, so e, f and g sit on one baseline.
+
+    27 Nov 2026: S21_GATE_W_MM sets all three, w_mm one; unset, the width is 85 mm as before."""
+    Wg = PS.mm(w_mm) if w_mm else PS.mm(float(os.environ.get("S21_GATE_W_MM", PS.HALF_MM)))
     probe = plt.figure(figsize=(Wg, PS.mm(60)), dpi=300)
     h_line = PS.text_in(probe, "Hg", FS["axis label"])[1]
     h_tick = PS.text_in(probe, "0.0", FS["tick label"])[1]
@@ -778,9 +790,9 @@ def panel_f():
     ax.set_ylim(-0.03, 1.03)
     ax.set_xticks([0, 0.5, 1])
     ax.set_yticks([0, 0.5, 1])
-    ax.set_xlabel("malignant fraction,\nglobal reference", fontsize=FS["axis label"],
+    ax.set_xlabel("fraction above the gate,\nglobal reference", fontsize=FS["axis label"],
                   color=P.NAVY, labelpad=2)
-    ax.set_ylabel("malignant fraction,\nper-sample reference", fontsize=FS["axis label"],
+    ax.set_ylabel("fraction above the gate,\nper-sample reference", fontsize=FS["axis label"],
                   color=P.NAVY, labelpad=2)
     ax.text(0.97, 0.05, f"r = {rho:.2f}\n{len(fg)} samples", transform=ax.transAxes,
             ha="right", va="bottom", fontsize=FS["key"], color=P.NAVY)
@@ -794,7 +806,8 @@ def panel_f():
 def panel_g():
     d = robustness_data()
     thr, Tg = d["thr"], d["Tg"]
-    g = _gate_axes(1, 1, 38.0, key_rows=1)
+    g = _gate_axes(1, 1, float(os.environ.get("S21G_AH_MM", 38.0)), key_rows=1,
+                   w_mm=float(os.environ["S21G_W_MM"]) if "S21G_W_MM" in os.environ else None)
     W_, H = g["W"], g["H"]
     fig = plt.figure(figsize=(W_, H), dpi=300)
     ax = fig.add_axes([g["left"] / W_, g["bottom"] / H, g["aw"] / W_, g["ah"] / H])

@@ -260,12 +260,16 @@ def panel_d():
 # =================================================================================================
 # b  THE FULL FUNNEL, AND WHAT SURVIVES. 85 x 88 mm, SINGLE COLUMN.
 # =================================================================================================
+# ONE CORRECTION RULE FOR EVERY BAR, 27 Nov 2026 (manuscript Figure S4a). The exact nulls' stored
+# padj are BH within trait and the measured null's is BH across all 528, so the old bars mixed the
+# two (30, 16, 14, 4, 4). Every bar now reads the across-528 values written and asserted by
+# analysis/layer5_gwas/scripts/l5_padj_flat528.py: 22, 11, 14, 3, 3, as the Results quote.
 NULLS = [
-    ("length only",          "padj_uniform",      "fold_uniform",          False),
-    ("shuffled",             "padj_shuffled",     "fold_shuffled",         False),
-    ("measured accessibility\nbreadth", "padj_measured", "fold_measured",  True),
-    ("DAR-set membership\nbreadth", "padj_breadth", "fold_breadth",        False),
-    ("shuffled + DAR-set\nbreadth", "padj_shuffled_breadth", "fold_shuffled_breadth", False),
+    ("length only",          "padj528_uniform",      "fold_uniform",          False),
+    ("shuffled",             "padj528_shuffled",     "fold_shuffled",         False),
+    ("measured accessibility\nbreadth", "padj528_measured", "fold_measured",  True),
+    ("DAR-set membership\nbreadth", "padj528_breadth", "fold_breadth",        False),
+    ("shuffled + DAR-set\nbreadth", "padj528_shuffled_breadth", "fold_shuffled_breadth", False),
 ]
 
 
@@ -274,6 +278,9 @@ def panel_b():
     m = pd.read_csv(f"{L5}/l5_measured_breadth_screen.csv")
     d = d.merge(m[["set", "trait", "fold_measured", "padj_measured"]], on=["set", "trait"],
                 how="left", validate="one_to_one")
+    d = d.merge(pd.read_csv(f"{L5}/l5_padj_flat528.csv"), on=["set", "trait"],
+                how="inner", validate="one_to_one")
+    assert len(d) == 528, f"{len(d)} tests after joining the across-528 values, not 528"
 
     rows, surv = [], {}
     for name, pc, fc, hero in NULLS:
@@ -281,6 +288,7 @@ def panel_b():
         surv[name] = k
         rows.append((name, int(k.sum()), hero))
     top = max(r[1] for r in rows)
+    assert [r[1] for r in rows] == [22, 11, 14, 3, 3], "Figure S4a counts drifted from Table SM14"
 
     fig = plt.figure(figsize=(PS.mm(85), PS.mm(88)))
 
@@ -297,7 +305,8 @@ def panel_b():
     ax.set_yticklabels([r[0] for r in rows], fontsize=AXIS)
     ax.set_ylim(len(rows) - 0.5, -0.5)
     ax.set_xlim(0, top * 1.24)
-    ax.set_xticks([0, 10, 20, 30]); ax.set_xticklabels(["0", "10", "20", "30"], fontsize=AXIS)
+    xt = list(range(0, int(top * 1.24) + 1, 10))
+    ax.set_xticks(xt); ax.set_xticklabels([str(v) for v in xt], fontsize=AXIS)
     ax.set_xlabel("surviving tests, of 528", fontsize=LAB, labelpad=2)
     ax.tick_params(length=2, width=0.4, pad=2)
     for sp in ("top", "right"):
@@ -344,11 +353,11 @@ def panel_b():
     dar = surv["DAR-set membership\nbreadth"]
     print(f"      the {int(dar.sum())} DAR-set survivors are "
           f"{'a strict subset of' if (dar & ~hero).sum() == 0 else 'NOT inside'} the measured 14")
-    odd = d.loc[hero & ~u, ["set", "trait", "fold_measured", "fold_uniform", "padj_uniform"]]
+    odd = d.loc[hero & ~u, ["set", "trait", "fold_measured", "fold_uniform", "padj528_uniform"]]
     for _, r in odd.iterrows():
         print(f"      clears measured but NOT length-only: {r['set']} | {r['trait']}  "
               f"measured {r['fold_measured']:.2f}, length-only {r['fold_uniform']:.2f} "
-              f"at padj {r['padj_uniform']:.3f}")
+              f"at padj {r['padj528_uniform']:.3f}")
 
 
 if __name__ == "__main__":

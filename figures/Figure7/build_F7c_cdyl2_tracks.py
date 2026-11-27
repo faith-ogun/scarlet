@@ -20,12 +20,13 @@ ROOT = "/path/to/scarlet"
 L3 = f"{ROOT}/analysis/layer3_peak2gene/outputs"
 V = f"{ROOT}/analysis/layer5_gwas/data/fachal_strong.bed"
 BWD = f"{ROOT}/writing/figures/gtracks_data"
-OUT = f"{HERE}/panels/c"
+OUT = os.environ.get("F7C_OUT", f"{HERE}/panels/c")
 matplotlib.rcParams.update(PS.RC)
 # two thirds of the page, so a 7 pt label drawn on a 170 mm canvas prints at 4.7 pt. The panel's
 # own size and proportion do not change, only the point sizes on it, so the type lands on the 7 pt
 # floor after her scale. Change PLACED_MM if the layout moves.
-DRAWN_MM, PLACED_MM = 170.0, 85.0
+DRAWN_MM = float(os.environ.get("F7C_DRAWN_MM", 170.0))   # 27 Nov 2026: overridable
+PLACED_MM = float(os.environ.get("F7C_PLACED_MM", 85.0))
 K = DRAWN_MM / PLACED_MM
 AXIS, LAB = PS.AXIS_PT * K, PS.LABEL_PT * K
 
@@ -39,7 +40,7 @@ NBIN = 1400
 # shared-scale note grew into the peak-tick track and the bottom margin could not hold a 1.5x tick
 # label, axis label and coordinate line. The text-bearing bands are now sized in mm THAT SCALE WITH
 # K and the arc track takes whatever is left, so the panel re-lays itself out if PLACED_MM changes.
-H_MM = 152.0
+H_MM = float(os.environ.get("F7C_H_MM", 152.0))
 BOT_MM = 10.0 * K          # x tick labels, axis label and the coordinate line
 GENE_MM = 15.0 * K         # three rows of gene models, plus the top row's own name
 VAR_MM = 3.2               # the credible-causal-variant tick row
@@ -122,10 +123,10 @@ def build():
         raise SystemExit("no link in this window targets a gene with a TSS in it")
     lk["tss"] = lk.gene.map(tss)
 
-    fig = plt.figure(figsize=(PS.mm(170), PS.mm(H_MM)))
+    fig = plt.figure(figsize=(PS.mm(DRAWN_MM), PS.mm(H_MM)))
     lefts = [s.replace("_", " ") for s in SUBS]
     L = max(PS.widest(fig, lefts, AXIS, weight="bold"),
-            PS.widest(fig, ["linked peaks", "risk variants"], AXIS)) / PS.mm(170) + 0.020
+            PS.widest(fig, ["linked peaks", "risk variants"], AXIS)) / PS.mm(DRAWN_MM) + 0.020
     R = 0.962
     W = R - L
     xs = np.linspace(A, B, NBIN) / 1e6
@@ -178,7 +179,13 @@ def build():
                  lw=1.0 if red else 0.45, zorder=5 if red else 3, solid_capstyle="butt")
     axp.text(-0.008, 0.5, "linked peaks", transform=axp.transAxes, fontsize=AXIS, ha="right",
              va="center", color=P.INK)
-    axa.text(0.004, 0.88, f"{len(ccv)} credible causal variants, {len(carries)} in a linked peak",
+    # 27 Nov 2026: `carries` counts PEAKS, so the old "3 in a linked peak" read as three variants.
+    # The links from those peaks are counted separately from the window's links.
+    nC = int(lk.peak.isin(carries).sum())
+    nCT = int((lk.peak.isin(carries) & (lk.gene == TARGET)).sum())
+    print(f"      {len(carries)} variant-carrying peaks send {nC} links, {nCT} of them to {TARGET}")
+    axa.text(0.004, 0.88, f"{len(ccv)} credible causal variants; {len(carries)} linked peaks carry one, "
+             f"which send {nC} links",
              transform=axa.transAxes, fontsize=AXIS, va="top", ha="left", color=P.NAVY)
 
     # -- coverage, one row per subtype on a SHARED scale ------------------------------------------
@@ -224,7 +231,7 @@ def build():
         # name against the body in millimetres on the axes, and anchor a name that does not fit
         # at the gene's own start instead.
         name_mm = PS.text_in(fig, r.symbol, AXIS, style="italic")[0] * 25.4
-        body_mm = (e_ - s_) / (xlim[1] - xlim[0]) * (W * 170.0)
+        body_mm = (e_ - s_) / (xlim[1] - xlim[0]) * (W * DRAWN_MM)
         ha_, x_ = ("center", (s_ + e_) / 2) if name_mm <= body_mm else ("left", s_)
         axg.text(x_, yy + 0.10, r.symbol, ha=ha_, va="bottom", fontsize=AXIS,
                  color=col, fontstyle="italic", fontweight="bold" if lead else "normal")

@@ -28,7 +28,7 @@ AXIS, LAB = PS.AXIS_PT, PS.LABEL_PT
 # page, so their type shrinks with them: a 7 pt label in an f drawn at 170 mm prints at 3.5 pt once
 # f is placed at 85. The panel's OWN size and proportion do not change, only the point sizes drawn
 # on it, so that after her scale the type lands on the 7 pt floor rather than under it.
-PLACED_MM = {"f": 85.0, "g": 85.0}
+PLACED_MM = {"f": float(os.environ.get("F6_PLACED_F", 85.0)), "g": float(os.environ.get("F6_PLACED_G", 85.0))}  # 27 Nov 2026
 DRAWN_MM = {"f": 170.0, "g": 170.0}
 
 
@@ -43,7 +43,7 @@ HER2, TAMR = P.SUBTYPE["HER2"], P.SUBTYPE["Luminal_TamR"]
 
 
 def outdir(letter):
-    d = f"{PAN}/{letter}"
+    d = os.environ.get("F6_OUT") or f"{PAN}/{letter}"   # 27 Nov 2026: final production override
     os.makedirs(d, exist_ok=True)
     return d
 
@@ -101,11 +101,15 @@ def panel_a():
     for tier in ct.index:
         nz = [int(c) for c in ct.columns if ct.loc[tier, c] > 0]
         rng[tier] = (f"{min(nz)} to {max(nz)} supports" if min(nz) != max(nz)
-                     else ("no independent support" if min(nz) == 0
+                     else ("no support on any axis" if min(nz) == 0  # 27 Nov 2026 wording
                            else f"{min(nz)} support" + ("s" if min(nz) > 1 else "")))
 
     fig = plt.figure(figsize=(PS.mm(85), PS.mm(58)))
-    lab = [f"{tier}   {rng[tier]}" for tier in ct.index]
+    # 27 Nov 2026: the labels state the rule in a7_confidence_tiers.py rather than support ranges,
+    # which overlapped (T1 "2 to 3", T2 "1 to 2") and did not say why a link sat in its tier.
+    RULE = {"T1": "C plus E or N", "T2": "C alone, or E and N", "T3": "E or N alone",
+            "T4": "no support"}
+    lab = [f"{tier}   {RULE[tier]}" for tier in ct.index]
     L = PS.widest(fig, lab, AXIS) / PS.mm(85) + 0.030
     ax = fig.add_axes([L, 0.193, 0.955 - L, 0.772])
     y = np.arange(len(ct))
@@ -121,6 +125,11 @@ def panel_a():
                 color=P.INK)
     ax.set_xlim(0, tot.max() * 1.62)   # room for the count and percentage at the bar end
     frame(ax, "peak-to-gene links", None)
+    for k_, line in enumerate(["support axes", "C  CRISPRi hit", "E  GTEx breast eGene",
+                               "N  nearest gene agrees"]):
+        ax.text(0.985, 0.97 - k_ * 0.085, line, transform=ax.transAxes, fontsize=AXIS,
+                ha="right", va="top", color=P.INK if k_ else P.GRAY,
+                fontweight="bold" if k_ == 0 else "normal")
     PS.audit(fig, {"axes": AXIS, "axis labels": LAB}, "F6a the map")
     PS.save(fig, f"{outdir('a')}/F6a_map_confidence")
     print(f"      {len(t):,} links, {t.peak.nunique():,} peaks, {t.linked_gene.nunique():,} genes; "
@@ -198,7 +207,7 @@ def panel_c():
         t.set_color(P.INK)
     ax.invert_yaxis()
     ax.tick_params(axis="y", length=0)
-    frame(ax, "% naming the validated target gene", None)
+    frame(ax, "% naming the benchmark gene", None)  # 27 Nov 2026: was "validated target gene"
     ax.set_xlim(0, 70)
     # top-right: the highest row tops out at 31% and the axis runs to 70, so nothing reaches here
     ax.text(0.98, 0.97, "peak-to-gene link", transform=ax.transAxes, fontsize=AXIS, color=P.RED,
@@ -253,13 +262,13 @@ def panel_d():
     ax.set_ylim(lo - 0.10 * (hi - lo) - 0.055, hi + 0.10 * (hi - lo) + 0.055)
     ax.set_xlim(-0.6, len(r) - 0.4)
     frame(ax, "local gene density, TSS within 500 kb",
-          "median contact,\nlinks minus nearest-gene")
+          "median contact, reassigned minus\nnearest-gene-concordant links")
     # TOP LEFT IS WHERE THE POOLED POINT'S OWN VALUE LABEL SITS, so "links ahead" landed on top of
     # "+0.051". Everything above the zero line to the right of the pooled stem is empty, because
     # only the pooled difference is positive, so the label goes there instead.
-    ax.text(0.97, 0.94, "links ahead", transform=ax.transAxes, fontsize=AXIS, color=P.RED,
+    ax.text(0.97, 0.94, "reassigned links ahead", transform=ax.transAxes, fontsize=AXIS, color=P.RED,
             va="top", ha="right", fontweight="bold")
-    ax.text(0.03, 0.06, "nearest-gene ahead", transform=ax.transAxes, fontsize=AXIS, color=P.INK,
+    ax.text(0.03, 0.06, "concordant links ahead", transform=ax.transAxes, fontsize=AXIS, color=P.INK,
             va="bottom", fontweight="bold")
     PS.audit(fig, {"axes": AXIS, "axis labels": LAB}, "F6d the retraction")
     PS.save(fig, f"{outdir('d')}/F6d_gene_density_reversal")
@@ -311,6 +320,21 @@ def panel_b():
     ax.text((lo + hi) / 2, -0.95, f"+{diff:.3f}, z +{z:.1f}", ha="center", fontsize=AXIS,
             color=P.INK, fontweight="bold")
     ax.set_ylim(len(order) - 0.4, -1.35)
+    # 27 Nov 2026, F6B_GENOME_REF=1: the genome-wide median of log2(luminal / basal) over the
+    # 13,448,270 within-window cis bin pairs, the zero point these four values are read against
+    # (Figure S9b builder, same cache, same median). Unset, the panel is drawn as before.
+    if os.environ.get("F6B_GENOME_REF"):
+        Z = dict(np.load(f"{os.path.dirname(HERE)}/FigureS11/_cache/matrix_reductions.npz",
+                         allow_pickle=True))
+        allv = np.concatenate([Z[f"ratio_{d}"] for d in range(1, int(Z["_nd"][0]))])
+        assert allv.size == 13_448_270, allv.size
+        gref = float(np.median(allv))
+        assert abs(gref - (-0.681)) < 0.0005, gref
+        ax.axvline(gref, color=P.GRAY, lw=0.7, ls=(0, (2.5, 1.8)), zorder=1)
+        ax.text(gref + 0.006, len(order) - 0.55,
+                "genome-wide\nmedian, " + f"{gref:.3f}".replace("-", "\u2212"),
+                fontsize=AXIS, color=P.GRAY, ha="left", va="bottom", linespacing=1.1)
+        print(f"      genome-wide reference line at {gref:.4f} over {allv.size:,} pairs")
     PS.audit(fig, {"axes": AXIS, "axis labels": LAB}, "F6b lineage contact")
     PS.save(fig, f"{outdir('b')}/F6b_lineage_contact")
     print(f"      luminal against basal +{diff:.4f}, MWU z +{z:.1f}; four sets order by lineage")
@@ -345,7 +369,7 @@ def panel_f():
     asym = asym.set_index("opened_by").reindex(order).reset_index()
     lab = [g.replace("_", " ") for g in order]
     L = PS.widest(fig, lab, AXIS) / PS.mm(170) + 0.014
-    ax = fig.add_axes([L, 0.230, 0.395 - L, 0.660])
+    ax = fig.add_axes([L, 0.230, 0.425 - L, 0.660])   # 0.395 until 27 Nov 2026: the two headers met
     y = np.arange(len(asym))
     # diverging: right is A-in-luminal, left is A-in-basal. Position carries the direction.
     ax.barh(y, asym.A_lum_B_bas, height=0.62, color=P.INK, zorder=3)
@@ -363,10 +387,12 @@ def panel_f():
     ax.set_xticks([-10, 0, 5])
     ax.set_xticklabels(["10", "0", "5"], fontsize=AXIS)
     frame(ax, "% of that set's peaks", None)
-    ax.text(0.98, 1.04, "luminal", transform=ax.transAxes, fontsize=AXIS, ha="right",
-            va="bottom", color=P.INK, fontweight="bold")
-    ax.text(0.02, 1.04, "basal", transform=ax.transAxes, fontsize=AXIS, ha="left",
+    # 27 Nov 2026: each header sits on its own side of the zero line, so at placed size they can no
+    # longer run into each other ("basalluminal" in an earlier layout)
+    ax.text(0.47, 1.04, "basal", transform=ax.transAxes, fontsize=AXIS, ha="right",
             va="bottom", color=P.GRAY, fontweight="bold")
+    ax.text(0.53, 1.04, "luminal", transform=ax.transAxes, fontsize=AXIS, ha="left",
+            va="bottom", color=P.INK, fontweight="bold")
 
     # open-items row for the compartment asymmetry result; it means nothing to a reader and must
     # never reach printed artwork. The mapping below is the only place it is translated, so the CSV
@@ -392,6 +418,9 @@ def panel_f():
     for t_ in ax2.get_yticklabels():
         t_.set_color(P.INK)
     ax2.invert_yaxis(); ax2.tick_params(axis="y", length=0)
+    # the z column below is placed at (i + 0.5) / n of the axes height, so the rows must sit there:
+    # matplotlib's automatic margins put them elsewhere and the z values drifted between rows
+    ax2.set_ylim(len(st) - 0.5, -0.5)
     ax2.set_xlim(0, float(st.median_difference.max()) * 1.35)
     ax2.set_xticks([0, 0.3])
     ax2.set_xticklabels(["0", "0.3"], fontsize=AXIS)
@@ -523,7 +552,8 @@ def panel_g():
     ax2.scatter(g.distance / 1000, g.luminal, s=18 * k, zorder=4, linewidths=0, c=col)
     frame(ax2, "distance to TSS (kb)", "contact")
     ax2.set_xlim(0, float(g.distance.max() / 1000) * 1.12)
-    ax2.set_ylim(0, float(g.luminal.max()) * 1.30)
+    # 1.75 headroom (1.30 until 27 Nov 2026) so the note in the top corner clears the CCND1 label
+    ax2.set_ylim(0, float(g.luminal.max()) * 1.75)
 
     # CHOOSING THE SIDE WITH ROOM FROM THE NEIGHBOURING POINTS ALONE IS NOT ENOUGH. LOC102724265
     # sits 89 kb along a 520 kb axis with a neighbour to its right, so "the side with room" sent a
@@ -592,6 +622,10 @@ if __name__ == "__main__":
     # PS.save reported it CLIPPED AT ALL FOUR EDGES. A letter absent from PLACED_MM/DRAWN_MM gives
     # k = 1.0, so this call is also the reset, and panel output no longer depends on build order.
     for L in (sys.argv[1:] or ["a", "c", "d", "e", "f", "g", "h"]):
-        fonts(L)
+        # 27 Nov 2026: the font scale follows the PANEL drawn, not the dispatch letter. Letter g
+        # dispatches panel_h (the ER contact ECDF, drawn at 85 mm), and fonts('g') gave it the 2x
+        # type meant for panel_g (the CCND1 exemplar, drawn at 170 for placement at 85), so the
+        # ECDF printed at 14 pt and clipped. panel_g and panel_f still set their own 2x scale.
+        fonts({"e": "b", "g": "h", "h": "g"}.get(L, L))
         {"a": panel_a, "c": panel_c, "d": panel_d, "e": panel_b, "f": panel_f,
          "g": panel_h, "h": panel_g}[L]()

@@ -35,7 +35,7 @@ WR = f"{ROOT}/analysis/reactivation/outputs/s5d_within_regner_result.csv"
 
 
 def outdir(letter):
-    d = f"{PAN}/{letter}"
+    d = os.environ.get("F4_OUT") or f"{PAN}/{letter}"   # 27 Nov 2026: final production override
     os.makedirs(d, exist_ok=True)
     return d
 
@@ -90,8 +90,11 @@ def panel_a():
             color="#2E7D52", va="top", ha="left", fontweight="bold")
     ax.text(0.015, 0.940, f"{int(n['Tumour']):,} tumour", transform=ax.transAxes, fontsize=AXIS,
             color=P.RED, va="top", ha="left", fontweight="bold")
-    ax.text(0.015, 0.895, f"{len(other):,} non-epithelial", transform=ax.transAxes, fontsize=AXIS,
-            color=P.GRAYLT, va="top", ha="left")
+    # 27 Nov 2026: these are all nuclei outside the six-state comparison, epithelial ones included
+    # under the embedding, in the empty foot of the canvas: the longer, accurate name no longer
+    # fits the top-left corner without running into the clusters
+    ax.text(0.015, -0.025, f"grey: {len(other):,} nuclei outside the six-state comparison",
+            transform=ax.transAxes, fontsize=AXIS, color=P.GRAY, va="top", ha="left")
     PS.audit(fig, {"counts": AXIS}, "F4a arms on the embedding")
     PS.save(fig, f"{outdir('a')}/F4a_arms_on_embedding", dpi=600)
     t = pd.crosstab(epi.celltype_v3, epi.tissue).reindex(EPI).fillna(0)
@@ -223,10 +226,21 @@ def panel_c():
     # 110 mm WIDE, NOT 85. A 30% increase asked for on 27 September: at 85 mm the gene names and the
     # dot field were competing for the same horizontal space and the names won, leaving the dots
     # crushed into the right-hand third. Height is unchanged.
-    fig = plt.figure(figsize=(PS.mm(110), PS.mm(85)))
+    # 27 Nov 2026, final production: F4C_SIDE_W_MM / F4C_SIDE_H_MM put the two lineages side by side
+    # at full width for the supplement (same rows, same scale); unset, the stacked 110 x 85 mm build.
+    side = "F4C_SIDE_W_MM" in os.environ
+    if side:
+        WS, HS = float(os.environ["F4C_SIDE_W_MM"]), float(os.environ.get("F4C_SIDE_H_MM", 60.0))
+        fig = plt.figure(figsize=(PS.mm(WS), PS.mm(HS)))
+        LAB_MM, GAP_MM = 18.0, 8.0
+        aw_mm = (WS - 2 * LAB_MM - GAP_MM - 2.0) / 2
+        pos = [[(LAB_MM + k * (aw_mm + GAP_MM + LAB_MM)) / WS, 10.0 / HS, aw_mm / WS,
+                (HS - 19.0) / HS] for k in range(2)]   # 9 mm on top: the title, then the totals
+    else:
+        fig = plt.figure(figsize=(PS.mm(110), PS.mm(85)))
     L, B, W, H = 0.240, 0.115, 0.655, 0.365
     for k, (ct, lab) in enumerate(SETS):
-        ax = fig.add_axes([L, B + (1 - k) * (H + 0.085), W, H])
+        ax = fig.add_axes(pos[k] if side else [L, B + (1 - k) * (H + 0.085), W, H])
         up = pd.read_csv(f"{ANN}/Layer4b_{ct}_Tumour_DARs_annotated.csv")
         dn = pd.read_csv(f"{ANN}/Layer4b_{ct}_Normal_DARs_annotated.csv")
         rows = []
@@ -256,12 +270,20 @@ def panel_c():
         ax.tick_params(axis="y", length=0, pad=1.5)
         ax.set_axisbelow(True)
         ax.grid(axis="y", color="#F1F3F5", lw=0.4, zorder=0)
-        ax.set_title(lab, fontsize=AXIS, color=P.INK, loc="left", pad=2)
-        ax.text(0.02, 0.95, f"{len(dn):,} lost", transform=ax.transAxes, fontsize=AXIS,
-                ha="left", va="top", color="#2C5F8A", fontweight="bold")
-        ax.text(0.98, 0.06, f"{len(up):,} gained", transform=ax.transAxes, fontsize=AXIS,
-                ha="right", va="bottom", color=P.RED, fontweight="bold")
-        frame(ax, "log2 fold-change, tumour versus normal" if k == 1 else None)
+        ax.set_title(lab, fontsize=AXIS, color=P.INK, loc="left", pad=11 if side else 2)
+        if side:
+            # 27 Nov 2026: each total above the half of the axis its regions fall on, lost on the
+            # negative side and gained on the positive, instead of in the corners the dots avoid
+            ax.text(0.0, 1.015, f"{len(dn):,} lost", transform=ax.transAxes, fontsize=AXIS,
+                    ha="left", va="bottom", color="#2C5F8A", fontweight="bold")
+            ax.text(1.0, 1.015, f"{len(up):,} gained", transform=ax.transAxes, fontsize=AXIS,
+                    ha="right", va="bottom", color=P.RED, fontweight="bold")
+        else:
+            ax.text(0.02, 0.95, f"{len(dn):,} lost", transform=ax.transAxes, fontsize=AXIS,
+                    ha="left", va="top", color="#2C5F8A", fontweight="bold")
+            ax.text(0.98, 0.06, f"{len(up):,} gained", transform=ax.transAxes, fontsize=AXIS,
+                    ha="right", va="bottom", color=P.RED, fontweight="bold")
+        frame(ax, "log2 fold-change, tumour versus normal" if (k == 1 or side) else None)
         ax.tick_params(axis="y", length=0)
         print(f"      {ct:24s} gained {len(up):>6,}  lost {len(dn):>6,}  "
               f"top: {', '.join(r[0] for r in rows[-3:])}")
@@ -299,8 +321,13 @@ def panel_d():
     # 110 mm WIDE, NOT 85, a 30% increase asked for on 27 September. The four row labels are long
     # ("Normal Myoepithelial gained in tumour") and at 85 mm they were eating the plotting area the
     # null distributions need. Height is unchanged.
-    fig = plt.figure(figsize=(PS.mm(110), PS.mm(85)))
+    # 27 Nov 2026: F4D_W_MM / F4D_H_MM replot narrower for the supplement, keeping the 28 mm label
+    # column; unset, the 110 x 85 mm build.
+    WD, HD = float(os.environ.get("F4D_W_MM", 110.0)), float(os.environ.get("F4D_H_MM", 85.0))
+    fig = plt.figure(figsize=(PS.mm(WD), PS.mm(HD)))
     L, B, W, H, G = 0.255, 0.15, 0.621, 0.158, 0.05
+    if "F4D_W_MM" in os.environ:
+        L = 28.05 / WD; W = (WD - 28.05 - 3.0) / WD
     for i, r in q1.iterrows():
         ax = fig.add_axes([L, B + (len(q1) - 1 - i) * (H + G), W, H])
         sd = abs(r["shift"] / r["z"])
@@ -324,7 +351,8 @@ def panel_d():
         ax.axhline(0, color=P.GRAYLT, lw=0.5, zorder=1)
         print(f"      {r['cell']:44s} shift {r['shift']:+8.4f}  sd {sd:.5f}  z {r['z']:+8.2f}  "
               f"{r['verdict']}")
-    fig.text(0.622, 0.045, "shift against the matched background", fontsize=LAB, ha="center")
+    fig.text(L + W / 2 if "F4D_W_MM" in os.environ else 0.622, 0.045,
+             "shift against the matched background", fontsize=LAB, ha="center")
     PS.audit(fig, {"set names": AXIS, "z values": AXIS, "axis label": AXIS},
              "F4d set against its null")
     PS.save(fig, f"{outdir('d')}/F4d_within_cohort_control")
@@ -333,9 +361,17 @@ def panel_d():
 # =================================================================================================
 # d  THE REGIONS GAINED IN LUMINAL TUMOUR ARE WHERE INHERITED RISK SITS. 85 x 85 mm.
 # =================================================================================================
+# ALL THREE BARS ARE THE SAME REGION SET SINCE 27 NOVEMBER 2026. The third bar was
+# `Layer4a | all epithelium | gained in tumour` x fachal_overall (2.27-fold, q 0.016), a different
+# foreground from the luminal set the legend names, so a reader took a pooled-epithelium result for
+# a luminal one. It is now the luminal set against all credible variants, which is NOT significant
+# (2.41-fold, q 0.078), and colour now marks q < 0.05 rather than the region set.
 QUOTABLE = [("Layer4b | Luminal | gained in tumour", "fachal_ERpos"),
             ("Layer4b | Luminal | gained in tumour", "fachal_strong"),
-            ("Layer4a | all epithelium | gained in tumour", "fachal_overall")]
+            ("Layer4b | Luminal | gained in tumour", "fachal_overall")]
+# observed, expected, fold, BH q across all 528, as quoted in the Results and Table SM24
+EXPECT_F4 = {"fachal_ERpos": (6, 0.563, 10.650, 0.0117), "fachal_strong": (12, 2.471, 4.856, 0.0066),
+             "fachal_overall": (14, 5.809, 2.410, 0.0779)}
 NICE = {"fachal_ERpos": "ER-positive\ncredible sets", "fachal_strong": "strong\ncredible sets",
         "fachal_overall": "all\ncredible sets"}
 
@@ -349,13 +385,16 @@ def panel_e():
         assert len(r) == 1, f"{st} x {tr} not found once"
         rows.append((st, tr, float(r.fold_measured.iloc[0]), int(r.observed.iloc[0]),
                      float(r.exp_measured.iloc[0]), float(r.padj_measured.iloc[0])))
+        o, e, f, q = EXPECT_F4[tr]
+        _, _, fold_, obs_, exp_, padj_ = rows[-1]
+        assert (obs_, round(exp_, 3), round(fold_, 3), round(padj_, 4)) == (o, e, f, q), \
+            f"{tr}: {obs_}, {exp_:.3f}, {fold_:.3f}, {padj_:.4f} drifted from the record {o, e, f, q}"
 
     fig = plt.figure(figsize=(PS.mm(85), PS.mm(85)))
     ax = fig.add_axes([0.335, 0.175, 0.600, 0.760])
     y = np.arange(len(rows))[::-1]
     for i, (st, tr, fold, obs, exp, padj) in enumerate(rows):
-        lum = "Luminal" in st
-        col = P.RED if lum else "#8B93A1"
+        col = P.RED if padj < 0.05 else "#8B93A1"
         ax.barh(y[i], fold, height=0.58, color=col, lw=0, zorder=2)
         # The observed and expected counts were drawn inside the bar and collided with the fold
         # label on the short ones. They are legend material, not panel material.
