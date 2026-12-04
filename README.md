@@ -83,7 +83,7 @@ Every figure and both Additional files 1 and 2 can be rebuilt from this reposito
 
 ## Citation
 
-Please cite the article above. `CITATION.cff` holds the citation metadata, and the archived release of this repository has a Zenodo DOI: [DOI to be added].
+Please cite the article above. `CITATION.cff` holds the citation metadata, and the archived release of this repository has a Zenodo DOI: https://doi.org/10.5281/zenodo.24838095.
 
 ## Licence
 

@@ -144,10 +144,16 @@ def locate(df: DataFile, explicit: str | os.PathLike | None = None) -> tuple[Pat
     raise DataNotFound(f"{df.key} not found. Looked in: {'; '.join(looked)}.{hint}")
 
 
-def content_md5(path: Path) -> str:
-    """md5 of the uncompressed content, so a .csv and its .csv.gz give the same answer."""
+def content_md5(path: Path, gz: bool | None = None) -> str:
+    """md5 of the uncompressed content, so a .csv and its .csv.gz give the same answer.
+
+    ``gz`` says whether the file is gzip; by default it is read from the file name, which a
+    download's temporary ``.part`` file does not show.
+    """
     h = hashlib.md5()
-    opener = gzip.open if str(path).endswith(".gz") else open
+    if gz is None:
+        gz = str(path).endswith(".gz")
+    opener = gzip.open if gz else open
     with opener(path, "rb") as f:
         for chunk in iter(lambda: f.read(1 << 20), b""):
             h.update(chunk)
@@ -155,9 +161,8 @@ def content_md5(path: Path) -> str:
 
 
 # ---------------------------------------------------------------------------------------------
-# Zenodo download. UNTESTED against the live record: until 4 December 2026 the record is a
-# private draft, so these requests return an HTTP error. Nothing here reports success unless
-# the file arrived and its uncompressed content matches the checksum of the released table.
+# Zenodo download. Tested against the published record on 4 December 2026. Nothing here reports
+# success unless the file arrived and its uncompressed content matches the checksum of the released table.
 # ---------------------------------------------------------------------------------------------
 
 def _zenodo_files(record: str, timeout: float) -> dict[str, dict]:
@@ -168,8 +173,8 @@ def _zenodo_files(record: str, timeout: float) -> dict[str, dict]:
             meta = json.load(r)
     except urllib.error.HTTPError as e:
         raise DownloadError(
-            f"Zenodo record {record} could not be read (HTTP {e.code}). If this is before 4 December 2026 "
-            f"the record is still a private draft. Set SCARLET_DATA_DIR to a local copy instead.") from e
+            f"Zenodo record {record} could not be read (HTTP {e.code}). Try again later, or set "
+            f"SCARLET_DATA_DIR to a local copy instead.") from e
     except urllib.error.URLError as e:
         raise DownloadError(f"Could not reach Zenodo ({e.reason}).") from e
     files = meta.get("files", [])
@@ -189,7 +194,6 @@ def download(dest: str | os.PathLike | None = None, record: str = ZENODO_RECORD,
 
     Each file is written to ``<name>.part`` and only renamed into place once its uncompressed
     content matches the checksum of the table used in the paper. Returns {file key: path}.
-    Untested before the record is published on 4 December 2026.
     """
     dest = Path(dest).expanduser() if dest else cache_dir()
     dest.mkdir(parents=True, exist_ok=True)
@@ -221,7 +225,7 @@ def download(dest: str | os.PathLike | None = None, record: str = ZENODO_RECORD,
             part.unlink(missing_ok=True)
             raise DownloadError(f"{name}: transfer checksum {h.hexdigest()} does not match Zenodo's {want}.")
         try:
-            got = content_md5(part)
+            got = content_md5(part, gz=name.endswith(".gz"))
         except (OSError, EOFError, gzip.BadGzipFile) as e:
             part.unlink(missing_ok=True)
             raise DownloadError(f"{name} arrived but could not be read as gzip: {e}") from e

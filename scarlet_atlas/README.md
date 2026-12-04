@@ -122,10 +122,6 @@ SCARLET_DATA_DIR=/path/to/folder pytest scarlet_atlas/tests
 
 Without `SCARLET_DATA_DIR` the tests are skipped, not passed.
 
-## Not yet tested
-
-- **The Zenodo download.** Until the record is published on 4 December 2026 it is a private draft, so `scarlet-mcp --download` stops with an HTTP error and writes nothing. The code expects the deposit to hold the two files under the names in the table above. When the record is public, run `scarlet-mcp --download` followed by `scarlet-mcp --check` once to confirm.
-
 ## Rebuilding the bundled files
 
 `tools/build_bundled_data.py` rebuilds the links, cell-state flags and risk regions from the analysis outputs, checks them against each other and against Table D1, and records sources and checksums in `src/scarlet_atlas/data/MANIFEST.json`. It is for maintainers and is not installed with the package.
