@@ -21,7 +21,7 @@ MARK_CAT <- c(basal_myoepithelial = "Tumour", luminal = "Tumour", HER2_enriched 
 EPI_HTAN <- c("Tumor", "Luminal mature", "Luminal progenitor", "Basal progenitor")
 EPI_WU   <- c("Cancer Epithelial", "Normal Epithelial")
 
-# The 24-gene canonical adjudication panel, Table SM6.
+# The 24-gene canonical adjudication panel, Table SM42.
 PANEL <- list(basal_myoepithelial = c("KRT5", "TP63", "KRT14", "ACTA2"), luminal = c("GATA3", "ESR1", "KRT18"),
               HER2_enriched = c("ERBB2", "GRB7"), luminal_AR = "AR", proliferation = c("MKI67", "TOP2A"),
               myeloid = c("CD68", "CD163"), T_cell = c("CD3D", "CD3E"), B_cell = c("CD79A", "MS4A1"),

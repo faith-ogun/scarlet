@@ -17,20 +17,20 @@ Folders follow the order of the Methods. Table numbers (SM1 to SM47) refer to Ad
 | Folder | Methods section | What it produces |
 |---|---|---|
 | `01_cohorts_and_qc` | Study cohorts and data acquisition; fragment-level reprocessing; doublet handling | Arrow files for each cohort (one notebook per cohort), sample-level schema, quality-control medians, the AMULET cross-check (Tables SM1 and SM2) |
-| `02_integration_and_clustering` | Dimensionality reduction and batch correction; assessment of integration; clustering | iterative LSI and Harmony, Leiden clustering, iLISI and scIB metrics, the PeakVI comparison (Tables SM4 to SM6) |
-| `03_annotation` | Cell type annotation; label transfer | the 23 chromatin-defined states, RNA label transfer and immune refinement (Tables SM7 to SM10) |
-| `04_copy_number` | Copy-number inference and malignancy assignment | per-nucleus copy number with epiAneufinder and the malignancy gate (Tables SM11 and SM12) |
+| `02_integration_and_clustering` | Dimensionality reduction and batch correction; assessment of integration; clustering | iterative LSI and Harmony, Leiden clustering, iLISI and scIB metrics, the PeakVI comparison (Tables SM4, SM5 and SM42) |
+| `03_annotation` | Cell type annotation; label transfer | the 23 chromatin-defined states, RNA label transfer and immune refinement (Tables SM6 to SM9) |
+| `04_copy_number` | Copy-number inference and malignancy assignment | per-nucleus copy number with epiAneufinder and the malignancy gate (Tables SM10 and SM11) |
 | `05_peaks_and_differential_accessibility` | Reproducible peak calling; genomic context and cCRE annotation; differential accessibility; accessibility breadth | the 627,812-peak set, differential regions, cCRE overlap, measured breadth (Table SM3) |
-| `06_benchmarks` | Benchmarking at atlas scale | depth and copy-number confounds, breadth-matched nulls, AlphaGenome comparison (Fig. 2; Tables SM13 to SM17) |
+| `06_benchmarks` | Benchmarking at atlas scale | depth and copy-number confounds, breadth-matched nulls, AlphaGenome comparison (Fig. 2; Tables SM12, SM14, SM15, SM26 and SM30) |
 | `07_normal_hierarchy` | Normal epithelial hierarchy | the differentiation axis and per-cohort tests (Fig. 4; Tables SM18 to SM21) |
-| `08_tumour_vs_normal` | Tumour-versus-normal differential accessibility; lineage restriction | per-cell-type tumour-normal change and its controls (Fig. 5; Tables SM22 and SM23) |
-| `09_motifs_and_regulons` | Transcription factor motif enrichment; regulons | chromVAR deviations and regulon quadrants (Table SM25) |
-| `10_sequence_models` | Sequence models of chromatin accessibility; motif discovery; spacing and orientation grammar; ChIP-Atlas validation | 22 ChromBPNet models, the motif lexicon and its controls (Figs. 6 and 7; Tables SM26 to SM30) |
-| `11_patient_composition` | Patient composition | within-library privacy analyses (Tables SM31 and SM32) |
-| `12_peak_to_gene_and_contact` | Peak-to-gene linkage; confidence tiers and benchmarks; chromosome-conformation maps; lineage-matched contact | the 67,301 peak-to-gene links, their benchmarks, and HiChIP and Hi-C contact analyses (Figs. 8 and 9; Tables SM33 to SM39, SM44 and SM45) |
-| `13_germline_risk` | Germline GWAS risk-variant enrichment; stratified LD score regression | risk-variant enrichment, the lineage-matched omnibus and S-LDSC (Fig. 10a,b; Table SM24) |
-| `14_target_genes` | Candidate target gene nomination at risk loci | comparison with fine-mapping target genes (Fig. 10d,e; Table SM40) |
-| `15_held_out_cohort` | Held-out cohort; post hoc analyses of the held-out cohort | the three pre-specified tests and the post hoc analyses (Fig. 3 and Fig. 10c; Tables SM41 and SM42) |
+| `08_tumour_vs_normal` | Tumour-versus-normal differential accessibility; lineage restriction | per-cell-type tumour-normal change and its controls (Fig. 5; Tables SM24 and SM25) |
+| `09_motifs_and_regulons` | Transcription factor motif enrichment; regulons | chromVAR deviations and regulon quadrants (Table SM27) |
+| `10_sequence_models` | Sequence models of chromatin accessibility; motif discovery; spacing and orientation grammar; ChIP-Atlas validation | 22 ChromBPNet models, the motif lexicon and its controls (Figs. 6 and 7; Tables SM28, SM29, SM31, SM32 and SM33) |
+| `11_patient_composition` | Patient composition | within-library privacy analyses (Tables SM22 and SM23) |
+| `12_peak_to_gene_and_contact` | Peak-to-gene linkage; confidence tiers and benchmarks; chromosome-conformation maps; lineage-matched contact | the 67,301 peak-to-gene links, their benchmarks, and HiChIP and Hi-C contact analyses (Figs. 8 and 9; Tables SM34 to SM40, SM44 and SM45) |
+| `13_germline_risk` | Germline GWAS risk-variant enrichment; stratified LD score regression | risk-variant enrichment, the lineage-matched omnibus and S-LDSC (Fig. 10a,b; Table SM13) |
+| `14_target_genes` | Candidate target gene nomination at risk loci | comparison with fine-mapping target genes (Fig. 10d,e; Table SM41) |
+| `15_held_out_cohort` | Held-out cohort; post hoc analyses of the held-out cohort | the three pre-specified tests and the post hoc analyses (Fig. 3 and Fig. 10c; Tables SM16 and SM17) |
 | `figures` | | the panel builders, the reconstruction that composes the ten main and 25 supplementary figures, and the builds of Additional files 1 and 2 (see "Rebuilding the figures") |
 | `scarlet_atlas` | | the `scarlet-atlas` Python package and local MCP server for querying the atlas (install and use in its own README) |
 | `hub` | | the description pages of the SCARLET track hub for the UCSC Genome Browser |

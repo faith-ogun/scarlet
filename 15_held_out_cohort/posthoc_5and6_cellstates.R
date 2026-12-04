@@ -2,7 +2,7 @@ suppressMessages({library(data.table); library(Matrix)})
 # Post hoc follow-ups 5 and 6 to the Sundaram TCGA breast holdout, from the Step D2 cell states.
 #
 # 5   Guess 3, cell-state version. Holdout nuclei mapped to the luminal-lineage states against the basal-lineage
-#     states of the lineage-matched omnibus (Table SM41; l5_lineage_matched_test.py, Layer 1b), the test 3
+#     states of the lineage-matched omnibus (Table SM16; l5_lineage_matched_test.py, Layer 1b), the test 3
 #     statistic at donor level. A donor enters a group with at least 50 nuclei there. HER2 states are in
 #     neither group, as in the omnibus. Both sets.
 # Added on 19 Oct while writing this script, before any D2 statistic was computed:

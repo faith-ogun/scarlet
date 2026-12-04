@@ -369,7 +369,7 @@ def panel_d():
 QUOTABLE = [("Layer4b | Luminal | gained in tumour", "fachal_ERpos"),
             ("Layer4b | Luminal | gained in tumour", "fachal_strong"),
             ("Layer4b | Luminal | gained in tumour", "fachal_overall")]
-# observed, expected, fold, BH q across all 528, as quoted in the Results and Table SM24
+# observed, expected, fold, BH q across all 528, as quoted in the Results and Table SM13
 EXPECT_F4 = {"fachal_ERpos": (6, 0.563, 10.650, 0.0117), "fachal_strong": (12, 2.471, 4.856, 0.0066),
              "fachal_overall": (14, 5.809, 2.410, 0.0779)}
 NICE = {"fachal_ERpos": "ER-positive\ncredible sets", "fachal_strong": "strong\ncredible sets",

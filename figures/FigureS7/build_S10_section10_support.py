@@ -228,7 +228,7 @@ def panel_a():
     n = {s: int(z[f"n_{s}"][0]) for s in SETS}
     inp = {s: int(z[f"in_{s}"][0]) for s in SETS}
     pk = {s: int(z[f"mask_{s}"].sum()) for s in SETS}
-    # 18 Nov 2026: the two "all" bars are drawn as the released screen counts them (Table SM24:
+    # 18 Nov 2026: the two "all" bars are drawn as the released screen counts them (Table SM13:
     # Fachal 1,750, Catalog 932). Peaks are 1-based closed, so a variant on a peak's first base
     # counts; the half-open rule above misses it (1,743 and 929).
     for s in ("fachal_overall", "gwas_breast_overall"):

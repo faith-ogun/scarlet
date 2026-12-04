@@ -436,7 +436,7 @@ def nf9b():
 def nf9d():
     loci = [("strong-signal credible variant", 127), ("variant in an accessible region", 113),
             ("at least one nominated gene", 41)]
-    genes = [("distinct nominated genes", 77), ("with support on a Table SM34 axis", 41)]
+    genes = [("distinct nominated genes", 77), ("with support on a Table SM35 axis", 41)]
     fig = canvas(79, 46)
     for kk, (rows_, unit, y0, h) in enumerate(((loci, "risk loci (LD blocks)", 25, 13.5),
                                                (genes, "genes", 6.5, 9.0))):

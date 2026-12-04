@@ -12,7 +12,7 @@
 # whitelist, the four states, getMarkerFeatures with the same bias terms and test, FDR <= 0.05 and
 # |log2FC| >= 1, the same output format. Outputs go to a separate folder; nothing released is touched.
 #
-# The arm sizes are ASSERTED against the curated counts in Table SM12 before the expensive call,
+# The arm sizes are ASSERTED against the curated counts in Table SM11 before the expensive call,
 # so a wrong exclusion stops the job in seconds rather than after two hours.
 
 .libPaths('/path/to/project/R_libs')
@@ -29,7 +29,7 @@ OUT   <- "/path/to/project/scarlet/analysis/layer4_tumour_normal/outputs/percell
 dir.create(OUT, showWarnings = FALSE, recursive = TRUE)
 ts <- function(m) cat("[", format(Sys.time(), "%H:%M:%S"), "]", m, "\n")
 
-# Curated arm sizes (Table SM12; per_cell_cnv_score_v5.csv joined to TissueType_curated)
+# Curated arm sizes (Table SM11; per_cell_cnv_score_v5.csv joined to TissueType_curated)
 EXPECT <- list(Luminal = c(76469, 8042), Normal_Myoepithelial = c(12941, 20919),
                Normal_Epithelium_Mixed = c(10982, 46390), Basal_Myoepithelial = c(841, 24740))
 UNKNOWN <- c("I_HT384B1", "T_HT384B1", "T_HT514B1", "T_HT517B1", "T_HT545B1")

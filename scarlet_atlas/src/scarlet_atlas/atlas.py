@@ -59,7 +59,7 @@ BREADTH_RULE = ("An element is open in a cell state when its accessibility, with
                 "total, is above that state's median element. Breadth is the number of the 23 states where "
                 "this holds.")
 
-TIER_RULE = ("Confidence tier from Table SM34, counting independent supports among three: the gene is a GTEx "
+TIER_RULE = ("Confidence tier from Table SM35, counting independent supports among three: the gene is a GTEx "
              "v8 breast eGene, the pair is validated by CRISPRi, the gene is also the nearest gene. T1: CRISPRi "
              "support and two or more supports. T2: CRISPRi support, or two or more supports. T3: exactly one "
              "support, not CRISPRi. T4: no independent support.")

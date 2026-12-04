@@ -12,7 +12,7 @@ ROOT <- Sys.getenv("SCARLET_ROOT"); if (!nzchar(ROOT)) stop("SCARLET_ROOT is not
 #   primary   : reference transfer from HTAN WUSTL (cell_type) and Wu et al. 2021 (celltype_major), the
 #               discovery settings of stageD1_transfer.R, on the holdout's own iterative LSI (discovery
 #               Notebook 2 cell 22 settings, no Harmony: the holdout is one cohort)
-#   secondary : the 24-gene canonical panel (Table SM6) on holdout clusters (kNN k = 20 cosine, Leiden
+#   secondary : the 24-gene canonical panel (Table SM42) on holdout clusters (kNN k = 20 cosine, Leiden
 #               modularity at resolution 0.4, Table SM3), by a mechanical rule
 # Test 2: Layer1a SubtypeDerived opened and closed sets (Basal, HER2, Luminal), donor-level holdout
 #   effect over 15 donors in tumour nuclei; one-sided exact binomial against 0.5, per set and pooled;

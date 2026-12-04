@@ -19,7 +19,7 @@ ROOT <- Sys.getenv("SCARLET_ROOT"); if (!nzchar(ROOT)) stop("SCARLET_ROOT is not
 #    iterations, as stageH) and clustered with addClusters at resolution 2.0, as stageH. No Harmony: the
 #    holdout is one cohort (as C2). The immune subset also gets stageH's fine transfer of HTAN
 #    cell_type_specific2 (at most 1,500 cells per category, set.seed(1)) and stageH's collapse to 11 types.
-#    The 24-gene panel (Table SM6) is applied per subcluster locally, from the per-nucleus panel scores
+#    The 24-gene panel (Table SM42) is applied per subcluster locally, from the per-nucleus panel scores
 #    saved here, by the C2 rule.
 # C. Pseudobulk at the 627,812 regions: donor x transferred state (both sets), donor x refined cluster
 #    (main set: C2 clusters, with the immune and stromal clusters replaced by their subclusters).

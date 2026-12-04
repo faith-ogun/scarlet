@@ -453,7 +453,7 @@ def nf5c():
             cnt[(r["group"], r["direction"])] += 1
     rows = [("Luminal", 1832, 5101), ("Normal_Myoepithelial", 2531, 7580),
             ("Normal_Epithelium_Mixed", 4, 0), ("Basal_Myoepithelial", 0, 0)]
-    for st, g, l in rows:          # Table SM22
+    for st, g, l in rows:          # Table SM24
         assert (cnt[(st, "gained in tumour")], cnt[(st, "lost in tumour")]) == (g, l), st
     fig = canvas(85, 34)
     ax = axmm(fig, 34, 8, 47, 24)
@@ -733,13 +733,13 @@ def nf9c():
 
 
 # =================================================================================================
-# NF9d  locus to gene counts, loci and genes kept apart. Table SM40; the 41 loci and 41 supported
+# NF9d  locus to gene counts, loci and genes kept apart. Table SM41; the 41 loci and 41 supported
 # genes are asserted in Figure7/build_F7_risk_to_genes.py. 85 x 40 mm.
 # =================================================================================================
 def nf9d():
     loci = [("strong-signal credible variant", 127), ("a variant in an accessible region", 113),
             ("at least one nominated gene", 41)]
-    genes = [("distinct nominated genes", 77), ("with support on a Table SM34 axis", 41)]
+    genes = [("distinct nominated genes", 77), ("with support on a Table SM35 axis", 41)]
     fig = canvas(85, 40)
     for k, (rows, unit, y0, h) in enumerate(((loci, "risk loci (LD blocks)", 21.5, 12.5),
                                              (genes, "genes", 5, 8.5))):

@@ -5,7 +5,7 @@ SCARLET paper, checks them against each other, and writes three files plus a man
 src/scarlet_atlas/data/:
 
   links.tsv.gz          the 67,301 peak-to-gene links (element, gene, correlation, FDR) with
-                        the confidence tier of Table SM34
+                        the confidence tier of Table SM35
   open_states.tsv.gz    for every Table D1 element, in Table D1 row order, a 0/1 flag per cell
                         state: 1 when the element is above that state's median (the breadth rule)
   risk_regions_12.tsv   the 12 luminal tumour-gained regions holding fine-mapped risk variants
@@ -103,7 +103,7 @@ def main() -> None:
         manifest["sources"]["table_d1"]["identical_to_deposit_copy"] = same
         assert same, "Table D1 and the Zenodo copy differ"
 
-    # ---- links: the analysis output, cross-checked against the published SM33/SM34 table ----
+    # ---- links: the analysis output, cross-checked against the published SM34/SM35 table ----
     lk = pd.read_csv(a.links)
     assert len(lk) == 67_301 and lk.peak.nunique() == 45_556 and lk.gene.nunique() == 9_828
     assert lk.peak.isin(d1_set).all(), "a linked peak is not a Table D1 element"

@@ -89,7 +89,7 @@ sa.subtype_sets("HER2", "opened")["n_regions"]  # 4,280
 - **Coordinates.** hg38. An element id is `chr:start-end` exactly as in Table D1, with start and end both 1-based and inclusive, so every element is 501 bp. A region you type is read the same way, and `chr:position` finds the element containing one base.
 - **Open in a cell state.** An element is open in a state when its accessibility, with each state scaled to its own total, is above that state's median element. Breadth is the number of the 23 states where this holds. The flags in the package reproduce Table D1's `accessibility_breadth` for all 627,812 elements.
 - **Differential sets.** Every set holds regions at FDR below 0.05 and an absolute log2 fold change of at least 1. log2FC is positive for opened or gained regions and negative for closed or lost ones (tumour minus normal in the tumour-versus-normal sets; the deposited SM3 was corrected for this on 24 November 2026). Each row also states `more_open_in`, the side that is more accessible.
-- **Links.** A peak-to-gene link is a correlation between an element's accessibility and imputed gene expression, not proof of regulation. Confidence tiers are those of Table SM34, T1 the best supported and T4 with no independent support.
+- **Links.** A peak-to-gene link is a correlation between an element's accessibility and imputed gene expression, not proof of regulation. Confidence tiers are those of Table SM35, T1 the best supported and T4 with no independent support.
 - **Nearest gene** is position only. Annotation fields (nearest gene, cCRE class) always come from Table D1.
 
 ## Use with Claude Desktop
@@ -113,7 +113,7 @@ Leave out `env` if you used `scarlet-mcp --download`, because the cache folder i
 
 ## Tests
 
-The tests run on the real released tables, never on stand-in data, and check the numbers reported in the paper: 627,812 elements; 67,301 links joining 45,556 elements to 9,828 genes; element chr11:69515134-69515634 linked to CCND1 (r 0.668) and LTO1 (r 0.677); subtype sets HER2 opened 4,280, Basal opened 10,044 and Basal closed 11,038; Luminal lost in tumour 5,101. They also compare 300 random elements field by field with the raw CSV, compare the bundled links with Table SM33/SM34, and start the server as a subprocess and call tools through the MCP client.
+The tests run on the real released tables, never on stand-in data, and check the numbers reported in the paper: 627,812 elements; 67,301 links joining 45,556 elements to 9,828 genes; element chr11:69515134-69515634 linked to CCND1 (r 0.668) and LTO1 (r 0.677); subtype sets HER2 opened 4,280, Basal opened 10,044 and Basal closed 11,038; Luminal lost in tumour 5,101. They also compare 300 random elements field by field with the raw CSV, compare the bundled links with Table SM34/SM35, and start the server as a subprocess and call tools through the MCP client.
 
 ```bash
 pip install "./scarlet_atlas[test]"

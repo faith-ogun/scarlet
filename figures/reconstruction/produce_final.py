@@ -49,13 +49,13 @@ CENTRE = "centre"
 MAIN = [
     ("Figure 1", "Atlas construction and annotation", [
         [X("NEW", N2("NF1/NF1a_cohort_design"), "seven cohorts: six discovery, one held out", "new schematic")],
+        [X("NEW", N2("NF1/NF1e_study_workflow"), "study workflow, three lanes, with the figure for each step", "new schematic")],
         [X("OLD_F1c", F("Figure1/B_celltype_umap_half"), "23-state UMAP with key"),
          X("OLD_F1d", N2("NF1/NF1d_marker_heatmap_halfwidth"), "37 display markers by state", "replotted, transposed")]]),
     ("Figure 2", "Atlas-scale analytical safeguards", [
         [X("OLD_F2a", N2("NF2/NF2a_size_and_depth"), "region count against nuclei and fragments", "replotted at 162 mm")],
         [X("OLD_F2b", N2("NF2/NF2b_copynumber_artefact"), "copy number read as accessibility", "replotted at 79 mm; correction 1"),
-         X("OLD_F2c", F("Figure2/panels/c/F2c_breadth_null"), "22, 3, 3, 14 across 528 tests", "one correction rule")],
-        [X("NEW", N2("NF2/NF2d_motif_name_degeneracy_strip"), "the Luminal model's 72 patterns: 35, 31, 6", "new strip")]]),
+         X("OLD_F2c", F("Figure2/panels/c/F2c_breadth_null"), "22, 3, 3, 14 across 528 tests", "one correction rule")]]),
     ("Figure 3", "Independent evaluation in a held-out cohort", [
         [X("NEW", N2("NF3/NF3a_heldout_design_strip"), "16 libraries, 15 donors; 50,514 nuclei", "new strip")],
         [X("NEW", N2("NF3/NF3b_annotation_agreement"), "agreement, kappa and recall", "new plot")],
@@ -113,9 +113,9 @@ SUPP = [
          X("OLD_S1c", S("S1/c/S1c_peakset"), "peaks by distance to the nearest TSS", "replotted at 79 mm")]]),
     ("Figure S3", "Integration across cohorts and platforms", [
         [X("OLD_F1b", F("Figure1/D_integration_pair"), "cohort and platform UMAPs", "moved from main Figure 1")],
-        [X("OLD_S1f", S("S1/d/S1d_compartment_mixing"), "same-cohort neighbours by compartment", "replotted at 162 mm")],
         [X("OLD_S1d", S("S1e/f/S1f_scib_metrics"), "composition-robust integration metrics", "replotted at 79 mm"),
-         X("OLD_S1e", S("S1e/e/S1e_ilisi_vs_ceiling"), "iLISI against each state's ceiling", "replotted at 79 mm")]]),
+         X("OLD_S1e", S("S1e/e/S1e_ilisi_vs_ceiling"), "iLISI against each state's ceiling", "replotted at 79 mm")],
+        [X("OLD_S1f", S("S1/d/S1d_compartment_mixing"), "same-cohort neighbours by compartment", "replotted at 162 mm")]]),
     ("Figure S4", "Compartments and agreement with two RNA references", [
         [X("OLD_F1e", F("Figure1/E_compartments_row"), "the four compartments on the embedding", "moved from main Figure 1")],
         [X("OLD_S2a", F("FigureS2/S2a_transfer_agreement"), "label-transfer agreement by state")]]),
@@ -139,20 +139,19 @@ SUPP = [
         [X("OLD_S4a", F("FigureS4/panels/b/S3b_null_funnel"), "nulls across 528 tests", "corrected 27 Nov"),
          X("OLD_S4d", F("FigureS4/panels/a/S3a_blockdiag_heatmap"), "subtype-specific regions")],
         [X("OLD_S4b", F("FigureS4/panels/d/S3d_null_controls"), "ChIP-Atlas controls")]]),
-    ("Figure S10", "Subtype-set intersections and motif-name degeneracy", [
-        [X("OLD_S4c", F("FigureS4/panels/c/S3c_dar_overlap_upset"), "subtype set intersections")],
-        [X("OLD_F2d", F("Figure2/panels/d/F2d_motif_population"), "best against runner-up q", "moved from main Figure 2")]]),
-    ("Figure S11", "Robustness of the epithelial ordering, and motif selection", [
+    ("Figure S10", "Robustness of the epithelial ordering, and motif selection", [
         [X("OLD_S5a", F("FigureS5/panels/a/S4a_ordering_bootstrap"), "bootstrap adjacency support")],
         [X("OLD_S5b", F("FigureS5/panels/b/S4b_motif_selection_audit"), "motif selection")]]),
-    ("Figure S12", "Sample-associated chromatin neighbourhoods", [
+    ("Figure S11", "Sample-associated chromatin neighbourhoods", [
         [X("OLD_S9a", S("S7/S7a_privacy_continuum"), "per-state sample-associated neighbourhood specificity", "replotted at 162 mm; copy-number rows renamed")],
         [X("OLD_S9b", F("FigureS9/panels/c/S7c_privacy_on_embedding"), "effective samples on the embedding"),
          X("OLD_S9d", S("S7/S7d_tricolour_corrected"), "per-state against compartment", "key names the two methods")]]),
-    ("Figure S13", "Epithelial composition of normal and tumour tissue", [
+    ("Figure S12", "Epithelial composition of normal and tumour tissue", [
         [X("NEW-all10", N2("NS8/NS8h_epithelial_composition_all_ten_states"), "all ten epithelial states, 300,594 nuclei", "new plot"),
          X("OLD_F4a-umap", S("F4/F4a_arms_on_embedding"), "tissue on the embedding", "moved from main Figure 4; grey nuclei relabelled")],
         [X("OLD_S6a", S("S5/S5a_per_sample_composition"), "per-sample composition", "replotted at 162 mm")]]),
+    ("Figure S13", "Named regions gained and lost in tumour", [
+        [X("OLD_F4c", S("F4/F4c_named_regions"), "named regions, nearest genes", "moved from main Figure 4; lineages side by side; totals over their halves")]]),
     ("Figure S14", "The tumour-normal shift follows lineage and holds against matched backgrounds", [
         [X("OLD_F4b", F("Figure4/panels/b/F4b_lineage_beats_tissue"), "correlogram, Regner discovery", "moved from main Figure 4"),
          X("OLD_F4d", S("F4/F4d_within_cohort_control"), "each set against its matched background", "moved from main Figure 4; replotted at 79 mm")],
@@ -161,13 +160,18 @@ SUPP = [
         [X("OLD_S6d", F("FigureS6/panels/d/S5d_within_cohort_reference"), "within-cohort reference"),
          X("OLD_S6b", F("FigureS6/panels/f/S5f_promoter_shift_withdrawn"), "promoter definition")],
         [X("OLD_S6c", S("S5/S5c_reference_sensitivity"), "reference sensitivity", "column reference now Figure 5c")]]),
-    ("Figure S16", "Named regions gained and lost in tumour", [
-        [X("OLD_F4c", S("F4/F4c_named_regions"), "named regions, nearest genes", "moved from main Figure 4; lineages side by side; totals over their halves")]]),
-    ("Figure S17", "Controls on the risk-variant enrichment", [
+    ("Figure S16", "Controls on the risk-variant enrichment", [
         [X("OLD_S7a", F("FigureS7/panels/c/S10c_copynumber_control"), "copy-gain shares and copy-clean detail"),
          X("OLD_S7c", F("FigureS7/panels/b/S10b_receptor_class_control"), "receptor-class control")],
         [X("OLD_S7b", F("FigureS7/panels/d/S10d_link_coverage_at_risk_elements"), "link coverage at risk elements")],
         [X("OLD_S7d", F("FigureS7/panels/a/S10a_variant_set_anatomy"), "the eight variant sets")]]),
+    ("Figure S17", "Extended views of the motif grammar, and AlphaGenome against measured accessibility", [
+        [X("OLD_F2e-top", N1("NF6/NF6a1_alphagenome_accessibility"), "AlphaGenome against measured accessibility", "vector crop of old 2e, moved from main")],
+        [CENTRE,
+         X("OLD_F5d-orientation", N1("NS10/NS10o_orientation_pooled"), "orientation, pooled z", "vector crop of old 5d"),
+         X("OLD_F5e-cumulative", N1("NS10/NS10c_cistrome_cumulative"), "cumulative cistrome curves", "vector crop of old 5e")],
+        [X("OLD_S8c", F("FigureS8/panels/e/S6e_anchor_by_compartment"), "identity rank by compartment, 226 tests", "corrected 27 Nov"),
+         X("OLD_S8e", F("FigureS8/panels/d/S6d_spacing_nulls"), "spacing nulls")]]),
     ("Figure S18", "Sequence-model provenance, held-out performance and motif recurrence", [
         [X("OLD_S8a", F("FigureS8/panels/a/S6a_model_provenance"), "model provenance")],
         [X("NEW-perf-by-state", N2("NF6/NF6a2_chrombpnet_heldout_pearson"), "held-out Pearson r by state", "new plot, moved from main Figure 6"),
@@ -176,13 +180,9 @@ SUPP = [
         [X("OLD_S8b", F("FigureS8/panels/c/S6c_parameter_sweeps"), "lexicon parameter sweeps"),
          X("OLD_S8d", F("FigureS8/panels/b/S6b_tomtom_q"), "TOMTOM q, 648 of 806", "corrected 27 Nov")],
         [X("OLD_F5c", F("Figure5/panels/e/F5e_unnamed_patterns"), "the ten unmatched recurrent motifs", "moved from main Figure 5")]]),
-    ("Figure S20", "Extended views of the motif grammar, and AlphaGenome against measured accessibility", [
-        [X("OLD_S8c", F("FigureS8/panels/e/S6e_anchor_by_compartment"), "identity rank by compartment, 226 tests", "corrected 27 Nov"),
-         X("OLD_S8e", F("FigureS8/panels/d/S6d_spacing_nulls"), "spacing nulls")],
-        [CENTRE,
-         X("OLD_F5d-orientation", N1("NS10/NS10o_orientation_pooled"), "orientation, pooled z", "vector crop of old 5d"),
-         X("OLD_F5e-cumulative", N1("NS10/NS10c_cistrome_cumulative"), "cumulative cistrome curves", "vector crop of old 5e")],
-        [X("OLD_F2e-top", N1("NF6/NF6a1_alphagenome_accessibility"), "AlphaGenome against measured accessibility", "vector crop of old 2e, moved from main")]]),
+    ("Figure S20", "Subtype-set intersections and motif-name degeneracy", [
+        [X("OLD_S4c", F("FigureS4/panels/c/S3c_dar_overlap_upset"), "subtype set intersections")],
+        [X("OLD_F2d", F("Figure2/panels/d/F2d_motif_population"), "best against runner-up q", "moved from main Figure 2")]]),
     ("Figure S21", "Construction and benchmarking of the peak-to-gene map", [
         [X("OLD_S10a", F("FigureS10/panels/d/S8d_circularity_bound"), "circularity bound"),
          X("OLD_S10f", F("FigureS10/panels/e/S8e_abc_across_evaluations"), "average precision across evaluations")],
@@ -191,12 +191,12 @@ SUPP = [
         [X("OLD_S10d", F("FigureS10/panels/b/S8b_predictor_budget"), "predictor budget"),
          X("OLD_S10e", F("FigureS10/panels/c/S8c_discordant_pairs"), "discordant pairs")]]),
     ("Figure S22", "Controls for lineage-matched contact in primary tumour HiChIP", [
+        [X("OLD_F2e-bottom", S("F2/alphagenome_contact"), "AlphaGenome contact against measured maps", "vector crop of rebuilt old 2e; statistic labelled, key corrected")],
         [X("OLD_S11a", F("FigureS11/panels/b/S9b_arm_offset_by_distance"), "arm offset by distance; -0.681 reference"),
          X("OLD_S11c", F("FigureS11/panels/c/S9c_compartment_background"), "compartment background")],
         [X("OLD_S11b", S("S9/S9e_antibody_free_control"), "antibody-free control", "tumours in the comparison named")],
         [X("OLD_S11d", F("FigureS11/panels/d/S9d_distance_preserving_shuffle"), "distance-preserving shuffle"),
-         X("OLD_S11e", F("FigureS11/panels/a/S9a_hichip_coverage"), "coverage by separation")],
-        [X("OLD_F2e-bottom", S("F2/alphagenome_contact"), "AlphaGenome contact against measured maps", "vector crop of rebuilt old 2e; statistic labelled, key corrected")]]),
+         X("OLD_S11e", F("FigureS11/panels/a/S9a_hichip_coverage"), "coverage by separation")]]),
     ("Figure S23", "Partitioned heritability across traits, and the original enrichment views", [
         [X("NEW-ldsc-grid", S("new/NS27/NS27_sldsc_full_grid"), "S-LDSC, 12 traits x 23 states", "new plot")],
         [X("OLD_F7a-scatter", F("Figure7/panels/a/F7a_er_diagonal_accessibility"), "observed against expected", "moved from main Figure 7"),
