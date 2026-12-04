@@ -20,9 +20,9 @@ Figure 5	c	Tumour-associated accessibility and inherited risk	Fig. 4e	OLD_F4e	li
 Figure 5	d	Tumour-associated accessibility and inherited risk	Fig. 4f	OLD_F4f	risk enrichment, copy-clean rerun and lost-set control	new plot replacing old 4f and the copy-clean panel	151.6	59.1	4.0	117.9	170 x 181.0	Main figures/Figure 5.pdf
 Figure 6	a	Sequence models and the motif lexicon	new	NEW	22 models' held-out Pearson r, median and range	new compact strip	159.6	22.9	4.0	4.0	170 x 176.9	Main figures/Figure 6.pdf
 Figure 6	b	Sequence models and the motif lexicon	Fig. 5a	OLD_F5a	the 39-motif lexicon by state	correction 2 labels; colour scale names its denominator, positive seqlets (Draft 8)	158.6	142.1	4.0	30.9	170 x 176.9	Main figures/Figure 6.pdf
-Figure 7	a	Motif grammar and external checks	Fig. 5d	OLD_F5d	223 of 484 pairs constrain spacing	replotted from old 5d	70.6	57.1	4.0	4.0	170 x 190.0	Main figures/Figure 7.pdf
-Figure 7	b	Motif grammar and external checks	Fig. 5e	OLD_F5e	share of interpreted regions covered	replotted from old 5e	73.9	59.1	78.6	4.0	170 x 190.0	Main figures/Figure 7.pdf
-Figure 7	c	Motif grammar and external checks	Fig. 5d (examples)	OLD_F5d-examples	three example pairs against the stratified null	replotted from old 5d	155.5	33.5	4.0	67.1	170 x 190.0	Main figures/Figure 7.pdf
+Figure 7	a	Motif grammar and external checks	Fig. 5d (examples)	OLD_F5d-examples	three example pairs against the stratified null	replotted from old 5d	155.5	33.5	4.0	4.0	170 x 190.0	Main figures/Figure 7.pdf
+Figure 7	b	Motif grammar and external checks	Fig. 5d	OLD_F5d	223 of 484 pairs constrain spacing	replotted from old 5d	70.6	57.1	4.0	41.5	170 x 190.0	Main figures/Figure 7.pdf
+Figure 7	c	Motif grammar and external checks	Fig. 5e	OLD_F5e	share of interpreted regions covered	replotted from old 5e	73.9	59.1	78.6	41.5	170 x 190.0	Main figures/Figure 7.pdf
 Figure 7	d	Motif grammar and external checks	Fig. 5f	OLD_F5f	identity, region cell type, placement; 226 tests	three headings added; middle axis is epithelial over immune; blood-tracks heading moved between TFAP2C and CEBPB (Draft 8)	164.5	78.3	2.7	107.7	170 x 190.0	Main figures/Figure 7.pdf
 Figure 8	a	Candidate enhancer-gene associations	Fig. 6a	OLD_F6a	links by tier and support	tier rules and support axes on the panel	81.2	53.1	4.0	4.0	170 x 119.2	Main figures/Figure 8.pdf
 Figure 8	b	Candidate enhancer-gene associations	Fig. 6b	OLD_F6b	distance to linked gene	replotted at 79 x 58 mm	70.8	54.1	89.2	4.0	170 x 119.2	Main figures/Figure 8.pdf

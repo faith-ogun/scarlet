@@ -75,9 +75,9 @@ MAIN = [
         [X("NEW", S("new/NF6/NF6s_model_performance_strip"), "22 models' held-out Pearson r, median and range", "new compact strip")],
         [X("OLD_F5a", F("Figure5/panels/A/F5a_motif_lexicon"), "the 39-motif lexicon by state", "correction 2 labels; colour scale names its denominator, positive seqlets (Draft 8)")]]),
     ("Figure 7", "Motif grammar and external checks", [
+        [X("OLD_F5d-examples", N2("NF6/NF6d2_spacing_examples_strip"), "three example pairs against the stratified null", "replotted from old 5d")],
         [X("OLD_F5d", N2("NF6/NF6d_spacing_excess"), "223 of 484 pairs constrain spacing", "replotted from old 5d"),
          X("OLD_F5e", N2("NF6/NF6e_cistrome_coverage"), "share of interpreted regions covered", "replotted from old 5e")],
-        [X("OLD_F5d-examples", N2("NF6/NF6d2_spacing_examples_strip"), "three example pairs against the stratified null", "replotted from old 5d")],
         [X("OLD_F5f", S("F5/F5f_external_anchor"), "identity, region cell type, placement; 226 tests", "three headings added; middle axis is epithelial over immune; blood-tracks heading moved between TFAP2C and CEBPB (Draft 8)")]]),
     ("Figure 8", "Candidate enhancer-gene associations", [
         [X("OLD_F6a", F("Figure6/panels/a/F6a_map_confidence"), "links by tier and support", "tier rules and support axes on the panel"),
